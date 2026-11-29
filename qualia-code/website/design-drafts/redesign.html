@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Qualia Code 官网 · 重设计方向对照板</title>
+<style>
+  /* ============ 对照板框架 ============ */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    background: #1a1c22; color: #e4e9f2; font-size: 15px; line-height: 1.7;
+  }
+  .board-bar {
+    position: sticky; top: 0; z-index: 99;
+    display: flex; align-items: center; gap: 20px;
+    padding: 14px 28px; background: rgba(12,14,19,.92); border-bottom: 1px solid rgba(255,255,255,.1);
+  }
+  .board-bar b { font-size: 14px; }
+  .board-bar a {
+    font-size: 13px; color: #8f97ae; text-decoration: none;
+    padding: 4px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12);
+  }
+  .board-bar a:hover { color: #fff; }
+  .board-note { padding: 18px 28px; font-size: 13px; color: #8f97ae; }
+  .dir { padding: 34px 28px 56px; }
+  .dir-meta { max-width: 1080px; margin: 0 auto 16px; }
+  .dir-meta h2 { font-size: 17px; letter-spacing: .02em; }
+  .dir-meta h2 span { font-family: ui-monospace, Consolas, monospace; color: #7ee787; margin-right: 10px; }
+  .dir-meta p { font-size: 13px; color: #8f97ae; margin-top: 4px; }
+  .dir-meta .kw { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .dir-meta .kw i {
+    font-style: normal; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px;
+    color: #b7c1cd; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 999px; padding: 2px 10px;
+  }
+  .shell-frame { max-width: 1080px; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.14); }
+
+  /* ==================================================
+     方向 A · 终端主义（dark industrial terminal）
+     ================================================== */
+  .a { background: #050608; color: #d7e2dd; font-size: 15px; }
+  .a .a-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 36px; border-bottom: 1px solid #1c2420;
+    font-family: ui-monospace, Consolas, monospace; font-size: 13px;
+  }
+  .a .a-logo { color: #4ade80; font-weight: 700; letter-spacing: .04em; }
+  .a .a-logo::before { content: './'; color: #2e5c43; }
+  .a .a-links { display: flex; gap: 26px; color: #6d7a72; }
+  .a .a-links b { color: #9fb0a6; font-weight: 500; }
+  .a .a-cta {
+    color: #052014; background: #4ade80; padding: 6px 16px; font-weight: 700;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  }
+  .a .a-hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; padding: 64px 36px 56px; border-bottom: 1px dashed #1c2420; }
+  .a .a-tag { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; color: #2e5c43; letter-spacing: .1em; }
+  .a .a-tag b { color: #4ade80; }
+  .a h1 {
+    margin-top: 18px; font-family: ui-monospace, Consolas, 'Cascadia Mono', monospace;
+    font-size: 44px; line-height: 1.25; color: #eaf6ee; font-weight: 700; letter-spacing: -0.01em;
+  }
+  .a h1 em { font-style: normal; color: #4ade80; }
+  .a h1 .cursor { display: inline-block; width: .5em; height: 1em; background: #4ade80; vertical-align: -0.12em; margin-left: 6px; animation: a-blink 1.1s steps(2) infinite; }
+  @keyframes a-blink { 50% { opacity: 0; } }
+  .a .a-sub { margin-top: 18px; max-width: 460px; font-size: 15px; color: #8a988f; }
+  .a .a-actions { display: flex; gap: 14px; margin-top: 30px; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; }
+  .a .a-btn1 { color: #052014; background: #4ade80; padding: 11px 22px; font-weight: 700; }
+  .a .a-btn2 { color: #9fb0a6; border: 1px solid #2a3a31; padding: 11px 22px; }
+  .a .a-meta { margin-top: 26px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #46524a; }
+  .a .a-meta b { color: #4ade80; font-weight: 400; }
+  .a .a-term {
+    border: 1px solid #233129; background: #070a08;
+    font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; line-height: 2;
+  }
+  .a .a-term-head { padding: 8px 14px; border-bottom: 1px solid #1a221d; color: #3d4a41; }
+  .a .a-term-body { padding: 16px 18px 20px; }
+  .a .a-term-body .ln { white-space: pre; }
+  .a .a-term-body .p { color: #4ade80; }
+  .a .a-term-body .dim { color: #55665c; }
+  .a .a-term-body .hi { color: #eaf6ee; }
+  .a .a-feats { padding: 44px 36px 48px; }
+  .a .a-feats-title { font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: #4ade80; letter-spacing: .12em; margin-bottom: 20px; }
+  .a .a-row {
+    display: grid; grid-template-columns: 56px 230px 1fr auto; gap: 20px; align-items: baseline;
+    padding: 15px 6px; border-top: 1px solid #141b17; font-size: 14px;
+  }
+  .a .a-row:last-child { border-bottom: 1px solid #141b17; }
+  .a .a-row .no { font-family: ui-monospace, Consolas, monospace; color: #2e5c43; font-size: 12.5px; }
+  .a .a-row .name { font-family: ui-monospace, Consolas, monospace; color: #cfe9d8; font-weight: 700; font-size: 14.5px; }
+  .a .a-row .desc { color: #7d8b81; }
+  .a .a-row .st { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #4ade80; }
+  .a .a-foot { padding: 18px 36px; border-top: 1px solid #1c2420; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #3d4a41; display: flex; justify-content: space-between; }
+
+  /* ==================================================
+     方向 B · 纸上编辑部（light editorial / swiss）
+     ================================================== */
+  .b { background: #f6f4ee; color: #1c1b17; font-size: 15px; }
+  .b .b-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 40px; border-bottom: 1.5px solid #1c1b17;
+  }
+  .b .b-logo { font-size: 16px; font-weight: 800; letter-spacing: .01em; }
+  .b .b-logo span { color: #147a46; }
+  .b .b-links { display: flex; gap: 24px; font-size: 13.5px; color: #56534a; }
+  .b .b-cta { font-size: 13px; font-weight: 700; color: #f6f4ee; background: #1c1b17; padding: 8px 18px; border-radius: 999px; }
+  .b .b-hero { padding: 72px 40px 60px; border-bottom: 1px solid #ddd9cd; }
+  .b .b-kicker { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; letter-spacing: .22em; color: #147a46; }
+  .b h1 {
+    margin-top: 20px; font-family: Georgia, 'Times New Roman', 'Songti SC', SimSun, serif;
+    font-size: 56px; line-height: 1.18; font-weight: 700; letter-spacing: -0.01em; max-width: 760px;
+  }
+  .b h1 em { font-style: italic; color: #147a46; }
+  .b .b-sub { margin-top: 20px; max-width: 540px; font-size: 16px; color: #56534a; }
+  .b .b-actions { display: flex; gap: 14px; margin-top: 32px; align-items: center; font-size: 14px; }
+  .b .b-btn1 { font-weight: 700; color: #f6f4ee; background: #147a46; padding: 12px 26px; border-radius: 999px; }
+  .b .b-btn2 { font-weight: 600; color: #1c1b17; border-bottom: 2px solid #1c1b17; padding-bottom: 2px; }
+  .b .b-shot { margin-top: 52px; border: 1.5px solid #1c1b17; background: #fff; padding: 10px; }
+  .b .b-shot .cap { display: flex; justify-content: space-between; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: #8a8577; padding: 2px 4px 10px; }
+  .b .b-shot img { width: 100%; display: block; }
+  .b .b-feats { display: grid; grid-template-columns: 1fr 1fr; }
+  .b .b-cell { padding: 36px 40px 34px; border-bottom: 1px solid #ddd9cd; }
+  .b .b-cell:nth-child(odd) { border-right: 1px solid #ddd9cd; }
+  .b .b-cell .no { font-family: Georgia, serif; font-style: italic; font-size: 15px; color: #147a46; }
+  .b .b-cell h3 { font-size: 19px; font-weight: 700; margin-top: 10px; font-family: Georgia, 'Songti SC', serif; }
+  .b .b-cell p { margin-top: 8px; font-size: 13.5px; color: #56534a; max-width: 380px; }
+  .b .b-foot { display: flex; justify-content: space-between; padding: 20px 40px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #8a8577; }
+
+  /* ==================================================
+     方向 C · 极光玻璃（aurora glass）
+     ================================================== */
+  .c { position: relative; background: #070b18; color: #e6ecff; font-size: 15px; overflow: hidden; }
+  .c::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(52rem 26rem at 18% -6%, rgba(94, 234, 158, .16), transparent 60%),
+      radial-gradient(44rem 24rem at 78% 0%, rgba(96, 165, 250, .18), transparent 62%),
+      radial-gradient(38rem 30rem at 55% 108%, rgba(167, 139, 250, .13), transparent 65%);
+  }
+  .c .c-nav {
+    position: relative; display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 36px; border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .c .c-logo { display: flex; align-items: center; gap: 9px; font-weight: 700; }
+  .c .c-logo .mark {
+    width: 26px; height: 26px; border-radius: 8px;
+    background: linear-gradient(135deg, #5eeade, #60a5fa 55%, #a78bfa);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #071018; font-family: ui-monospace, Consolas, monospace; font-weight: 800; font-size: 13px;
+  }
+  .c .c-links { display: flex; gap: 24px; font-size: 13.5px; color: #9aa6c8; }
+  .c .c-cta {
+    font-size: 13px; font-weight: 600; color: #061024; padding: 8px 18px; border-radius: 999px;
+    background: linear-gradient(120deg, #7ef2c0, #6fa8ff);
+    box-shadow: 0 0 22px rgba(110, 168, 255, .35);
+  }
+  .c .c-hero { position: relative; text-align: center; padding: 76px 48px 64px; }
+  .c .c-tag {
+    display: inline-block; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px;
+    color: #9fe8c8; border: 1px solid rgba(126, 242, 192, .3); border-radius: 999px; padding: 5px 16px;
+    background: rgba(126, 242, 192, .07);
+  }
+  .c h1 {
+    margin: 24px auto 0; max-width: 680px; font-size: 52px; line-height: 1.2; font-weight: 800; letter-spacing: -0.015em;
+  }
+  .c h1 em {
+    font-style: normal;
+    background: linear-gradient(95deg, #7ef2c0 5%, #6fa8ff 55%, #b49bfa 95%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .c .c-sub { margin: 20px auto 0; max-width: 520px; color: #9aa6c8; font-size: 16px; }
+  .c .c-actions { margin-top: 34px; display: flex; justify-content: center; gap: 14px; font-size: 14px; }
+  .c .c-btn1 { font-weight: 700; color: #061024; background: linear-gradient(120deg, #7ef2c0, #6fa8ff); padding: 12px 28px; border-radius: 12px; box-shadow: 0 0 28px rgba(110, 168, 255, .4); }
+  .c .c-btn2 { color: #cdd8f5; border: 1px solid rgba(255,255,255,.16); padding: 12px 28px; border-radius: 12px; background: rgba(255,255,255,.04); }
+  .c .c-glass {
+    position: relative; margin: 56px 44px 0; border-radius: 18px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.045);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    box-shadow: 0 30px 70px rgba(3, 6, 20, .6);
+  }
+  .c .c-glass img { width: 100%; display: block; }
+  .c .c-feats { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 44px; }
+  .c .c-card {
+    border: 1px solid rgba(255,255,255,.12); border-radius: 16px; padding: 22px 20px;
+    background: rgba(255,255,255,.04);
+  }
+  .c .c-card .ico { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; }
+  .c .c-card:nth-child(1) .ico { background: rgba(126, 242, 192, .14); color: #7ef2c0; }
+  .c .c-card:nth-child(2) .ico { background: rgba(111, 168, 255, .14); color: #6fa8ff; }
+  .c .c-card:nth-child(3) .ico { background: rgba(180, 155, 250, .16); color: #b49bfa; }
+  .c .c-card:nth-child(4) .ico { background: rgba(247, 198, 134, .15); color: #f7c686; }
+  .c .c-card h3 { margin-top: 14px; font-size: 15.5px; font-weight: 700; }
+  .c .c-card p { margin-top: 7px; font-size: 12.5px; color: #9aa6c8; line-height: 1.65; }
+  .c .c-foot { position: relative; padding: 18px 36px; border-top: 1px solid rgba(255,255,255,.08); font-size: 12.5px; color: #7f8bb0; display: flex; justify-content: space-between; }
+
+  @media (max-width: 900px) {
+    .a .a-hero, .b .b-feats, .c .c-feats { grid-template-columns: 1fr; }
+    .b .b-cell:nth-child(odd) { border-right: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="board-bar">
+  <b>重设计对照板</b>
+  <a href="#dir-a">A · 终端主义</a>
+  <a href="#dir-b">B · 纸上编辑部</a>
+  <a href="#dir-c">C · 极光玻璃</a>
+</div>
+<div class="board-note">
+  三个方向，同一套官网内容。回复「A / B / C」直接选定；也可以拼装（例：「B 的排版 + A 的终端块」），落地时 1:1 还原到 Vue 项目。
+</div>
+
+<!-- ================= A ================= -->
+<section class="dir" id="dir-a">
+  <div class="dir-meta">
+    <h2><span>方向 A</span>终端主义</h2>
+    <p>整站做成一台「正在工作的终端」：等宽字标题 + 光标闪烁、直角切角按钮、虚线分隔、功能区改为终端表格行。气质最硬核，与 CLI 形态呼应最强；代价是亲和力下降，偏开发者审美。</p>
+    <div class="kw"><i>全等宽字</i><i>磷光绿单色</i><i>直角/切角</i><i>表格行替代卡片</i></div>
+  </div>
+  <div class="shell-frame">
+    <div class="a">
+      <div class="a-nav">
+        <span class="a-logo">qualia-code</span>
+        <div class="a-links"><b>features</b><b>forms</b><b>preview</b><b>quickstart</b><b>local-first</b></div>
+        <span class="a-cta">GET STARTED</span>
+      </div>
+      <div class="a-hero">
+        <div>
+          <div class="a-tag"><b>[OPEN-SOURCE]</b> LOCAL-FIRST · v0.2.0 · MIT</div>
+          <h1>AI coding agent,<br />on <em>your</em> machine.<span class="cursor"></span></h1>
+          <p class="a-sub">用自然语言描述需求，它拆解任务、调用工具、审查变更。整个工作流在本地完成——没有云端账号，没有数据上传。</p>
+          <div class="a-actions"><span class="a-btn1">下载桌面版 →</span><span class="a-btn2">$ 查看快速开始</span></div>
+          <div class="a-meta">[<b>OK</b>] CLI&nbsp;&nbsp;[<b>OK</b>] WEB&nbsp;&nbsp;[<b>OK</b>] DESKTOP&nbsp;&nbsp;[<b>OK</b>] JDK17&nbsp;&nbsp;[<b>OK</b>] MIT</div>
+        </div>
+        <div class="a-term">
+          <div class="a-term-head">qualia --cli · session</div>
+          <div class="a-term-body">
+            <div class="ln"><span class="p">❯</span> <span class="hi">给 README 加一个安装小节，然后跑 lint</span></div>
+            <div class="ln dim">├ PLAN · 3 steps</div>
+            <div class="ln dim">├ read README.md</div>
+            <div class="ln dim">├ edit README.md <span class="p">+3 -0</span></div>
+            <div class="ln dim">└ npm run lint</div>
+            <div class="ln"><span class="p">✔</span> <span class="hi">PASS · 0 problems</span></div>
+            <div class="ln dim">waiting for your review…</div>
+          </div>
+        </div>
+      </div>
+      <div class="a-feats">
+        <div class="a-feats-title">## FEATURES</div>
+        <div class="a-row"><span class="no">[01]</span><span class="name">对话式 Agent 工作流</span><span class="desc">自然语言自动拆解为工具调用，步骤可展开、全程可追溯</span><span class="st">TRACEABLE</span></div>
+        <div class="a-row"><span class="no">[02]</span><span class="name">沙箱工作区</span><span class="desc">文件树、Diff 审查与一键还原，内置浏览器即时预览</span><span class="st">REVIEWABLE</span></div>
+        <div class="a-row"><span class="no">[03]</span><span class="name">长期协作伙伴</span><span class="desc">资料中心 / 技能市场 / cron 定时任务，越用越懂你</span><span class="st">PERSISTENT</span></div>
+        <div class="a-row"><span class="no">[04]</span><span class="name">多形态一体</span><span class="desc">一份构建产出 CLI / Web / 桌面，配置会话全在本地</span><span class="st">UNIFIED</span></div>
+      </div>
+      <div class="a-foot"><span>© 2026 qualia-code · MIT</span><span>LOCAL · NO UPLOAD</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= B ================= -->
+<section class="dir" id="dir-b">
+  <div class="dir-meta">
+    <h2><span>方向 B</span>纸上编辑部</h2>
+    <p>浅色纸感底 + 衬线大标题 + 细线分栏，像一本工程期刊。编号小节、图版式截图框。反差最大、最「正式出版物」；绿色只做单点强调。适合想传达「严肃开源项目」的定位。</p>
+    <div class="kw"><i>暖纸底色</i><i>衬线大标题</i><i>细线网格</i><i>编号小节</i></div>
+  </div>
+  <div class="shell-frame">
+    <div class="b">
+      <div class="b-nav">
+        <span class="b-logo">Qualia <span>Code</span></span>
+        <div class="b-links"><span>功能</span><span>形态</span><span>预览</span><span>快速开始</span></div>
+        <span class="b-cta">快速开始</span>
+      </div>
+      <div class="b-hero">
+        <div class="b-kicker">OPEN-SOURCE · LOCAL-FIRST · VOL.0.2</div>
+        <h1>让 AI 编码助手，<br />跑在<em>自己的机器</em>上。</h1>
+        <p class="b-sub">用自然语言描述需求，Qualia Code 自动拆解任务、调用工具、审查变更——整个工作流在你的本地完成，不依赖云端账号，不上传数据。</p>
+        <div class="b-actions"><span class="b-btn1">下载桌面版</span><span class="b-btn2">阅读快速开始 →</span></div>
+        <div class="b-shot">
+          <div class="cap"><span>FIG.01 — 三栏工作台</span><span>QUALIA CODE / WEB</span></div>
+          <img src="/screenshots/workspace-dark.png" alt="沙箱工作区截图" />
+        </div>
+      </div>
+      <div class="b-feats">
+        <div class="b-cell">
+          <span class="no">No.01</span>
+          <h3>对话式 Agent 工作流</h3>
+          <p>自然语言需求自动拆解为工具调用，执行步骤以可展开卡片呈现，全程可追溯。</p>
+        </div>
+        <div class="b-cell">
+          <span class="no">No.02</span>
+          <h3>沙箱工作区</h3>
+          <p>文件树浏览、变更 Diff 审查与一键还原，内置浏览器即时预览。</p>
+        </div>
+        <div class="b-cell">
+          <span class="no">No.03</span>
+          <h3>长期协作伙伴</h3>
+          <p>资料中心、技能市场与 cron 定时任务——它会记住你的项目与习惯。</p>
+        </div>
+        <div class="b-cell">
+          <span class="no">No.04</span>
+          <h3>多形态一体</h3>
+          <p>一份构建产出 CLI / Web / 桌面三种用法，配置与会话全部落在本地。</p>
+        </div>
+      </div>
+      <div class="b-foot"><span>© 2026 Qualia Code · MIT License</span><span>本地运行 · 不上传数据</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= C ================= -->
+<section class="dir" id="dir-c">
+  <div class="dir-meta">
+    <h2><span>方向 C</span>极光玻璃</h2>
+    <p>当代 AI 产品的通行视觉：深海军蓝底、绿→蓝→紫极光渐变、毛玻璃卡片与发光按钮。观感最「新锐 AI 公司」，对普通用户最友好；代价是性格比 A/B 弱，同类产品里常见。</p>
+    <div class="kw"><i>极光渐变</i><i>毛玻璃卡片</i><i>发光 CTA</i><i>大圆角</i></div>
+  </div>
+  <div class="shell-frame">
+    <div class="c">
+      <div class="c-nav">
+        <span class="c-logo"><span class="mark">Q</span>Qualia Code</span>
+        <div class="c-links"><span>功能</span><span>形态</span><span>预览</span><span>快速开始</span></div>
+        <span class="c-cta">快速开始</span>
+      </div>
+      <div class="c-hero">
+        <span class="c-tag">✦ 开源 · 本地运行 · v0.2.0</span>
+        <h1>让 AI 编码助手<br />跑在<em>自己的机器</em>上</h1>
+        <p class="c-sub">用自然语言描述需求，自动拆解任务、调用工具、审查变更。整个工作流在本地完成，数据不出机器。</p>
+        <div class="c-actions"><span class="c-btn1">下载桌面版</span><span class="c-btn2">界面预览</span></div>
+        <div class="c-glass"><img src="/screenshots/workspace-dark.png" alt="沙箱工作区截图" /></div>
+      </div>
+      <div class="c-feats">
+        <div class="c-card">
+          <span class="ico">✻</span>
+          <h3>对话式 Agent 工作流</h3>
+          <p>自然语言自动拆解为工具调用，步骤可展开、全程可追溯。</p>
+        </div>
+        <div class="c-card">
+          <span class="ico">⎘</span>
+          <h3>沙箱工作区</h3>
+          <p>文件树、Diff 审查与一键还原，内置浏览器即时预览。</p>
+        </div>
+        <div class="c-card">
+          <span class="ico">✦</span>
+          <h3>长期协作伙伴</h3>
+          <p>资料中心 / 技能市场 / 定时任务，越用越懂你。</p>
+        </div>
+        <div class="c-card">
+          <span class="ico">❖</span>
+          <h3>多形态一体</h3>
+          <p>一份构建产出 CLI / Web / 桌面，配置会话全在本地。</p>
+        </div>
+      </div>
+      <div class="c-foot"><span>© 2026 Qualia Code · MIT</span><span>本地运行 · 不上传数据</span></div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

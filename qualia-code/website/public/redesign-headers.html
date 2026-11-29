@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Qualia Code 官网 · 区块标题变体对照板</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    background: #1a1c22; color: #e4e9f2; font-size: 15px; line-height: 1.7;
+  }
+  .board-bar {
+    position: sticky; top: 0; z-index: 99;
+    display: flex; align-items: center; gap: 18px;
+    padding: 14px 28px; background: rgba(12,14,19,.92); border-bottom: 1px solid rgba(255,255,255,.1);
+  }
+  .board-bar b { font-size: 14px; }
+  .board-bar a {
+    font-size: 13px; color: #8f97ae; text-decoration: none;
+    padding: 4px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12);
+  }
+  .board-bar a:hover { color: #fff; }
+  .board-note { padding: 18px 28px; font-size: 13px; color: #8f97ae; }
+  .dir { padding: 34px 28px 56px; }
+  .dir-meta { max-width: 980px; margin: 0 auto 16px; }
+  .dir-meta h2 { font-size: 17px; letter-spacing: .02em; }
+  .dir-meta h2 span { font-family: ui-monospace, Consolas, monospace; color: #7ee787; margin-right: 10px; }
+  .dir-meta p { font-size: 13px; color: #8f97ae; margin-top: 4px; }
+  .shell-frame { max-width: 980px; margin: 0 auto; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,.14); }
+
+  /* ===== 公共：tmux 面板与数据行 ===== */
+  .pane { position: relative; background: #080a0e; border: 1px solid #18251c; }
+  .plabel {
+    position: absolute; top: -1px; left: -1px; z-index: 2;
+    font-family: ui-monospace, Consolas, monospace; font-size: 11px; line-height: 1;
+    color: #6fae86; background: #18251c; padding: 4px 12px; white-space: nowrap;
+  }
+  .row {
+    display: grid; grid-template-columns: 64px 250px 1fr auto; gap: 20px; align-items: baseline;
+    padding: 15px 10px; border-top: 1px dashed #14201a; font-size: 13px;
+    font-family: ui-monospace, Consolas, monospace;
+  }
+  .row .no { color: #5d7263; font-size: 12px; }
+  .row .nm { color: #d9f5e3; font-weight: 700; font-size: 14.5px; }
+  .row .ds { color: #5d7263; font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+  .row .st { color: #4ade80; font-size: 11px; letter-spacing: .12em; }
+
+  /* ===== 现状（基线） ===== */
+  .base { padding: 44px 34px 30px; }
+  .base .sec-tag { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; letter-spacing: .14em; color: #4ade80; }
+  .base .sec-tag span { color: #5d7263; }
+  .base .sec-title { font-family: ui-monospace, Consolas, monospace; font-size: 26px; font-weight: 700; color: #d9f5e3; margin-top: 12px; }
+  .base .sec-lede { max-width: 560px; margin-top: 10px; font-size: 14px; color: #5d7263; }
+
+  /* ===== H1 · 角标并题式 ===== */
+  .h1v .plabel { padding: 4px 16px; }
+  .h1v .plabel b { color: #d9f5e3; font-weight: 400; }
+  .h1v .h1-lede {
+    padding: 42px 34px 0; font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: 13.5px; color: #6fae86;
+  }
+  .h1v .rows { margin-top: 18px; }
+
+  /* ===== H2 · 菜单条式 ===== */
+  .h2v .menubar {
+    display: flex; align-items: center; gap: 14px; height: 42px;
+    background: #12351f; border-bottom: 1px solid #0d2415; padding-inline: 12px;
+  }
+  .h2v .mb-chip { background: #4ade80; color: #04130a; font-family: ui-monospace, Consolas, monospace; font-size: 12px; font-weight: 700; padding: 3px 12px; }
+  .h2v .mb-title { font-family: ui-monospace, Consolas, monospace; font-size: 14px; font-weight: 700; color: #d9f5e3; }
+  .h2v .mb-lede { margin-left: auto; font-size: 12px; color: #6fae86; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .h2v .rows { margin-top: 0; }
+  .h2v .rows .row:first-child { border-top: none; }
+  .h2v .pad-top { height: 18px; }
+
+  /* ===== H3 · 注释行式 ===== */
+  .h3v { padding: 44px 34px 30px; }
+  .h3v .cm-line { font-family: ui-monospace, Consolas, monospace; font-size: 18px; display: flex; align-items: baseline; gap: 14px; }
+  .h3v .cm-pre { color: #5d7263; font-size: 13px; }
+  .h3v .cm-title { color: #d9f5e3; font-weight: 700; }
+  .h3v .cm-dash { color: #1d3527; font-size: 15px; letter-spacing: -1px; user-select: none; }
+  .h3v .cm-lede { margin-top: 8px; font-size: 13.5px; color: #5d7263; }
+
+  /* ===== H4 · 图名式 ===== */
+  .h4v { padding: 40px 34px 30px; }
+  .h4v .fig {
+    display: flex; align-items: baseline; gap: 16px;
+    border-top: 1px solid #18251c; border-bottom: 1px solid #18251c;
+    padding: 13px 4px; margin-bottom: 14px;
+  }
+  .h4v .fig-no { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; color: #4ade80; letter-spacing: .08em; }
+  .h4v .fig-title { font-family: ui-monospace, Consolas, monospace; font-size: 19px; font-weight: 700; color: #d9f5e3; }
+  .h4v .fig-en { margin-left: auto; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #5d7263; letter-spacing: .16em; }
+  .h4v .fig-lede { margin: 0 4px; font-size: 13.5px; color: #5d7263; }
+
+  .rows { margin-top: 26px; }
+  .h1v .rows, .h3v .rows { margin-top: 26px; }
+</style>
+</head>
+<body>
+
+<div class="board-bar">
+  <b>区块标题 · 变体对照板</b>
+  <a href="#h1">H1 · 角标并题</a>
+  <a href="#h2">H2 · 菜单条</a>
+  <a href="#h3">H3 · 注释行</a>
+  <a href="#h4">H4 · 图名</a>
+</div>
+<div class="board-note">
+  针对「## FEATURES ──…」区块标题的四个替代设计，均保持 tmux 语言，下方渲染真实数据行作上下文。回复「H1 / H2 / H3 / H4」选定后 1:1 应用到全部六个区块。
+</div>
+
+<!-- 现状基线 -->
+<section class="dir">
+  <div class="dir-meta">
+    <h2><span>BASE</span>现状（对照基线）</h2>
+    <p>Markdown 式 `## ` 前缀 + 长破折线，被否定的当前版本。</p>
+  </div>
+  <div class="shell-frame">
+    <div class="pane base">
+      <span class="plabel">1:features</span>
+      <div style="height: 30px;"></div>
+      <div class="sec-tag">## FEATURES <span>──────────────────</span></div>
+      <div class="sec-title">一个助手，四种能力</div>
+      <div class="sec-lede">从需求拆解到变更审查，从知识库到定时任务——覆盖真实开发中的完整协作链路。</div>
+      <div class="rows">
+        <div class="row"><span class="no">[01]</span><span class="nm">对话式 Agent 工作流</span><span class="ds">自然语言需求自动拆解为工具调用，全程可追溯</span><span class="st">TRACEABLE</span></div>
+        <div class="row"><span class="no">[02]</span><span class="nm">沙箱工作区</span><span class="ds">文件树、Diff 审查与一键还原，内置浏览器即时预览</span><span class="st">REVIEWABLE</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- H1 -->
+<section class="dir" id="h1">
+  <div class="dir-meta">
+    <h2><span>H1</span>角标并题式</h2>
+    <p>取消面板内大标题——中文标题并入左上角标（`1:features · 一个助手，四种能力`），说明以一行雾绿小字开场，内容直接开始。面板最干净、最 tmux 原生；代价是标题字号小，远看气势弱。</p>
+  </div>
+  <div class="shell-frame">
+    <div class="pane h1v">
+      <span class="plabel">1:features · <b>一个助手，四种能力</b></span>
+      <div class="h1-lede">── 从需求拆解到变更审查，从知识库到定时任务，覆盖完整协作链路。</div>
+      <div class="rows">
+        <div class="row"><span class="no">[01]</span><span class="nm">对话式 Agent 工作流</span><span class="ds">自然语言需求自动拆解为工具调用，全程可追溯</span><span class="st">TRACEABLE</span></div>
+        <div class="row"><span class="no">[02]</span><span class="nm">沙箱工作区</span><span class="ds">文件树、Diff 审查与一键还原，内置浏览器即时预览</span><span class="st">REVIEWABLE</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- H2 -->
+<section class="dir" id="h2">
+  <div class="dir-meta">
+    <h2><span>H2</span>菜单条式</h2>
+    <p>标题做成面板顶部一条 tmux 菜单条：绿色章 `FEATURES` + 中文标题 + 右侧说明，一行排开、底色微绿。信息密度高，横向利用通栏宽度；气质像软件菜单栏，区块之间节奏统一。</p>
+  </div>
+  <div class="shell-frame">
+    <div class="pane h2v">
+      <span class="plabel">1:features</span>
+      <div class="pad-top"></div>
+      <div class="menubar">
+        <span class="mb-chip">FEATURES</span>
+        <span class="mb-title">一个助手，四种能力</span>
+        <span class="mb-lede">从需求拆解到变更审查，覆盖完整协作链路</span>
+      </div>
+      <div class="rows">
+        <div class="row"><span class="no">[01]</span><span class="nm">对话式 Agent 工作流</span><span class="ds">自然语言需求自动拆解为工具调用，全程可追溯</span><span class="st">TRACEABLE</span></div>
+        <div class="row"><span class="no">[02]</span><span class="nm">沙箱工作区</span><span class="ds">文件树、Diff 审查与一键还原，内置浏览器即时预览</span><span class="st">REVIEWABLE</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- H3 -->
+<section class="dir" id="h3">
+  <div class="dir-meta">
+    <h2><span>H3</span>注释行式</h2>
+    <p>把装饰横线降为一小段暗色短划，中文成为主角：`(features) ── 一个助手，四种能力`。保留终端注释语感但去掉噪点；比现状轻，结构仍与现在一致（标题+说明上下排）。</p>
+  </div>
+  <div class="shell-frame">
+    <div class="pane h3v">
+      <span class="plabel">1:features</span>
+      <div style="height: 30px;"></div>
+      <div class="cm-line">
+        <span class="cm-pre">(features)</span>
+        <span class="cm-title">一个助手，四种能力</span>
+        <span class="cm-dash">──────────</span>
+      </div>
+      <div class="cm-lede">从需求拆解到变更审查，从知识库到定时任务——覆盖真实开发中的完整协作链路。</div>
+      <div class="rows">
+        <div class="row"><span class="no">[01]</span><span class="nm">对话式 Agent 工作流</span><span class="ds">自然语言需求自动拆解为工具调用，全程可追溯</span><span class="st">TRACEABLE</span></div>
+        <div class="row"><span class="no">[02]</span><span class="nm">沙箱工作区</span><span class="ds">文件树、Diff 审查与一键还原，内置浏览器即时预览</span><span class="st">REVIEWABLE</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- H4 -->
+<section class="dir" id="h4">
+  <div class="dir-meta">
+    <h2><span>H4</span>图名式</h2>
+    <p>像工程图纸的图名栏：上下细实线夹住一行（`FIG.1` + 中文标题 + 右侧英文 dim 尾注），说明在栏下方。最正式、最有「规格书」感，与蓝图气质相通；装饰性最低，全靠结构线表达。</p>
+  </div>
+  <div class="shell-frame">
+    <div class="pane h4v">
+      <span class="plabel">1:features</span>
+      <div style="height: 30px;"></div>
+      <div class="fig">
+        <span class="fig-no">FIG.1</span>
+        <span class="fig-title">一个助手，四种能力</span>
+        <span class="fig-en">FEATURES</span>
+      </div>
+      <div class="fig-lede">从需求拆解到变更审查，从知识库到定时任务——覆盖真实开发中的完整协作链路。</div>
+      <div class="rows">
+        <div class="row"><span class="no">[01]</span><span class="nm">对话式 Agent 工作流</span><span class="ds">自然语言需求自动拆解为工具调用，全程可追溯</span><span class="st">TRACEABLE</span></div>
+        <div class="row"><span class="no">[02]</span><span class="nm">沙箱工作区</span><span class="ds">文件树、Diff 审查与一键还原，内置浏览器即时预览</span><span class="st">REVIEWABLE</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

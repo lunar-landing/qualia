@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Qualia Code · 重设计原型 v2 — 参考 WorkBuddy</title>
+<style>
+  /* ===== 设计令牌：WorkBuddy 式浅色工作台 ===== */
+  :root {
+    --bg-window: #ffffff;
+    --bg-rail: #f7f8fa;
+    --bg-panel: #f7f8fa;
+    --bg-hover: #f0f1f4;
+    --bg-active: #ececee;
+    --bg-bubble: #f2f3f5;
+    --bg-code: #f6f8fa;
+
+    --line: #e5e7eb;
+    --line-2: #d9dde3;
+
+    --ink: #1f2329;
+    --ink-2: #5f6672;
+    --ink-3: #9ca3af;
+
+    --green: #0aa562;
+    --green-deep: #089e5b;
+    --green-wash: #e8f7ef;
+    --green-line: rgba(10, 165, 98, 0.32);
+    --red: #e0564e;
+    --red-wash: #fdecec;
+    --blue: #3b82f6;
+    --amber: #d97706;
+
+    --sans: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    --mono: ui-monospace, 'Cascadia Code', Consolas, 'JetBrains Mono', monospace;
+
+    --titlebar-h: 38px;
+    --rail-w: 248px;
+    --panel-w: 400px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--sans);
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--ink);
+    background: var(--bg-window);
+    overflow: hidden;
+  }
+  button { font-family: inherit; border: none; background: none; color: inherit; cursor: pointer; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #d4d8de; border-radius: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* ===== 原型说明条（落地时删除） ===== */
+  .proto-note {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 16px;
+    background: #fffbe8; border-bottom: 1px solid #f3e6bb;
+    font-size: 12px; color: #8a6d1a;
+  }
+  .proto-note b { font-weight: 600; }
+  .proto-note span.sp { flex: 1; }
+
+  .stage { height: calc(100vh - 34px); display: flex; flex-direction: column; }
+  .shell { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .columns { flex: 1; display: flex; min-height: 0; }
+
+  /* ===== 模拟原生标题栏 ===== */
+  .titlebar {
+    height: var(--titlebar-h);
+    display: flex; align-items: center;
+    padding-left: 14px;
+    background: var(--bg-window);
+    border-bottom: 1px solid var(--line);
+  }
+  .titlebar .tb-name { font-size: 12.5px; color: var(--ink-2); }
+  .titlebar .tb-name i { font-style: normal; margin-right: 8px; }
+  .titlebar .tb-controls { margin-left: auto; display: flex; height: 100%; }
+  .titlebar .tb-controls span {
+    width: 44px; display: inline-flex; align-items: center; justify-content: center;
+    color: var(--ink-2); font-size: 11px;
+  }
+  .titlebar .tb-controls span:hover { background: var(--bg-hover); color: var(--ink); }
+  .titlebar .tb-controls span.close:hover { background: #e81123; color: #fff; }
+
+  /* ===== 侧栏 ===== */
+  .rail {
+    width: var(--rail-w); min-width: var(--rail-w);
+    background: var(--bg-rail);
+    border-right: 1px solid var(--line);
+    display: flex; flex-direction: column;
+    padding: 12px 10px 10px;
+    min-height: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; padding: 0 8px 12px; }
+  .brand svg { flex: none; }
+  .brand .b-name { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
+
+  .search {
+    display: flex; align-items: center; gap: 7px;
+    height: 32px; padding: 0 10px; margin-bottom: 10px;
+    background: var(--bg-window); border: 1px solid var(--line); border-radius: 8px;
+    color: var(--ink-3); font-size: 12.5px;
+  }
+  .search input { border: none; outline: none; background: transparent; width: 100%; font-size: 12.5px; color: var(--ink); }
+
+  .new-chat {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    height: 34px; border-radius: 8px;
+    background: var(--green); color: #fff; font-size: 13px; font-weight: 600;
+    margin: 0 2px 14px;
+  }
+  .new-chat:hover { background: var(--green-deep); }
+
+  .nav { display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    height: 32px; padding: 0 10px; border-radius: 8px;
+    color: var(--ink-2); font-size: 13px;
+  }
+  .nav-item svg { color: var(--ink-3); }
+  .nav-item:hover { background: var(--bg-hover); color: var(--ink); }
+  .nav-item.active { background: var(--bg-active); color: var(--ink); font-weight: 600; }
+  .nav-item.active svg { color: var(--green); }
+
+  .rail-label { font-size: 11px; color: var(--ink-3); padding: 0 10px; margin-bottom: 6px; }
+  .sessions { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; min-height: 0; }
+  .session { padding: 6px 10px; border-radius: 8px; }
+  .session:hover { background: var(--bg-hover); }
+  .session.active { background: var(--bg-active); }
+  .session .s-name { font-size: 12.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .session.active .s-name { font-weight: 600; }
+  .session .s-meta { display: flex; align-items: center; gap: 6px; margin-top: 1px; font-size: 11px; color: var(--ink-3); }
+  .session .s-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .session .s-dot.idle { background: #c8cdd4; }
+
+  .rail-foot {
+    border-top: 1px solid var(--line);
+    padding: 9px 4px 0; margin-top: 9px;
+    display: flex; align-items: center; gap: 9px;
+  }
+  .rail-foot .avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--green); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+  }
+  .rail-foot .u-name { font-size: 12.5px; color: var(--ink); flex: 1; }
+  .rail-foot .u-name small { display: block; font-size: 10.5px; color: var(--ink-3); line-height: 1.3; }
+  .rail-foot .icon-btn { color: var(--ink-3); width: 28px; height: 28px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; }
+  .rail-foot .icon-btn:hover { background: var(--bg-hover); color: var(--ink); }
+
+  /* ===== 聊天区 ===== */
+  .chat { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg-window); min-height: 0; }
+  .chat-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .chat-head .c-title { font-size: 13.5px; font-weight: 600; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.5px; color: var(--ink-2);
+    background: var(--bg-bubble); border-radius: 999px; padding: 3px 11px;
+  }
+  .chip.green { color: var(--green-deep); background: var(--green-wash); }
+  .chip i { font-style: normal; color: var(--ink-3); }
+  .chat-head .sp { flex: 1; }
+
+  .chat-scroll { flex: 1; overflow-y: auto; padding: 20px 28px 14px; min-height: 0; }
+
+  .msg-user { margin-bottom: 22px; }
+  .msg-user .u-bubble {
+    background: var(--bg-bubble);
+    border-radius: 14px;
+    padding: 11px 16px;
+    color: var(--ink);
+  }
+
+  .msg-agent { margin-bottom: 18px; }
+  .agent-row { display: flex; gap: 12px; }
+  .agent-avatar {
+    width: 30px; height: 30px; border-radius: 9px; flex: none;
+    background: var(--green); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .agent-body { min-width: 0; flex: 1; }
+  .agent-id { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .agent-id .a-name { font-size: 14px; font-weight: 700; }
+  .agent-id .a-status { font-size: 12px; color: var(--ink-3); }
+  .agent-id .a-status b { font-weight: 400; color: var(--ink-2); }
+
+  .agent-text { color: var(--ink); font-size: 13.5px; }
+  .agent-text h3 { font-size: 14.5px; font-weight: 700; margin: 18px 0 8px; }
+  .agent-text ol { padding-left: 20px; margin: 8px 0; }
+  .agent-text ol li { margin: 3px 0; }
+  .agent-text .dim { color: var(--ink-2); }
+  .inline-code {
+    font-family: var(--mono); font-size: 12px;
+    background: var(--bg-bubble); border-radius: 6px; padding: 1px 7px;
+    color: var(--ink);
+  }
+
+  .data-table {
+    width: 100%; border-collapse: collapse;
+    border: 1px solid var(--line); border-radius: 10px;
+    overflow: hidden; margin: 12px 0;
+    font-size: 12.5px;
+  }
+  .data-table th {
+    text-align: left; background: var(--bg-rail);
+    color: var(--ink); font-weight: 600;
+    padding: 7px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .data-table td { padding: 7px 14px; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table td:first-child { color: var(--ink); font-weight: 600; }
+
+  .tool-card {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg-window);
+    margin: 12px 0;
+    overflow: hidden;
+  }
+  .tool-card-head {
+    display: flex; align-items: center; gap: 9px;
+    padding: 9px 14px;
+    font-size: 12.5px; color: var(--ink-2);
+    cursor: pointer;
+  }
+  .tool-card-head .tc-mark { color: var(--green); font-weight: 700; }
+  .tool-card-head .tc-arrow { color: var(--ink-3); transition: transform .15s ease; font-size: 10px; }
+  .tool-card.open .tc-arrow { transform: rotate(90deg); }
+  .tool-card-head .sp { flex: 1; }
+  .tool-card-head .tc-badge { font-size: 11.5px; color: var(--ink-3); }
+  .tool-steps { display: none; border-top: 1px solid var(--line); padding: 6px 14px 10px; }
+  .tool-card.open .tool-steps { display: block; }
+  .tstep {
+    display: grid; grid-template-columns: 18px minmax(0, 1fr) auto;
+    gap: 10px; align-items: baseline;
+    padding: 4px 0; font-size: 12.5px;
+  }
+  .tstep .st-mark { color: var(--green); }
+  .tstep .st-mark.run { color: var(--amber); }
+  .tstep .st-text { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tstep .st-note { color: var(--ink-3); font-size: 11px; }
+
+  .codeblock {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg-code);
+    margin: 12px 0;
+    overflow: hidden;
+  }
+  .codeblock .cb-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 14px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-3);
+  }
+  .codeblock .cb-head .cb-copy { font-family: var(--sans); cursor: pointer; }
+  .codeblock .cb-head .cb-copy:hover { color: var(--green-deep); }
+  .codeblock pre {
+    padding: 12px 16px;
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.85;
+    color: #24292f; overflow-x: auto;
+  }
+  .codeblock .k { color: #0550ae; }
+  .codeblock .n { color: #953800; }
+  .codeblock .c { color: var(--ink-3); }
+
+  .composer {
+    margin: 0 20px 16px;
+    border: 1px solid var(--line-2);
+    border-radius: 16px;
+    background: var(--bg-window);
+    box-shadow: 0 1px 4px rgba(31, 35, 41, 0.05);
+  }
+  .composer:focus-within { border-color: var(--ink-3); }
+  .composer textarea {
+    width: 100%; height: 46px;
+    background: transparent; border: none; outline: none; resize: none;
+    color: var(--ink); font-family: var(--sans); font-size: 13.5px;
+    padding: 12px 16px 4px;
+  }
+  .composer textarea::placeholder { color: var(--ink-3); }
+  .composer .c-bar { display: flex; align-items: center; gap: 10px; padding: 6px 12px 10px; }
+  .composer .c-plus {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid var(--line-2); color: var(--ink-2);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .composer .c-plus:hover { background: var(--bg-hover); }
+  .composer .c-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; color: var(--ink-2);
+    border-radius: 999px; padding: 4px 11px;
+  }
+  .composer .c-chip:hover { background: var(--bg-hover); }
+  .composer .c-chip b { font-weight: 400; color: var(--green-deep); }
+  .composer .c-chip i { font-style: normal; color: var(--ink-3); font-size: 9px; }
+  .composer .c-sp { flex: 1; }
+  .composer .c-hint { font-size: 11px; color: var(--ink-3); }
+  .composer .c-send {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #1f2329; color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .composer .c-send:hover { background: #363c45; }
+
+  /* ===== 工作区面板 ===== */
+  .panel {
+    width: var(--panel-w); min-width: var(--panel-w);
+    background: var(--bg-rail);
+    border-left: 1px solid var(--line);
+    display: flex; flex-direction: column;
+    min-height: 0;
+  }
+  .panel-head { padding: 12px 14px 0; }
+  .panel-title { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .panel-title .p-name { font-size: 14px; font-weight: 700; }
+  .panel-title .sp { flex: 1; }
+  .panel-title .max { color: var(--ink-3); font-size: 12px; }
+  .ptabs { display: flex; gap: 6px; padding-bottom: 10px; }
+  .ptab {
+    padding: 5px 14px; border-radius: 999px;
+    font-size: 12.5px; color: var(--ink-2);
+  }
+  .ptab:hover { background: var(--bg-hover); }
+  .ptab.active { background: var(--bg-active); color: var(--ink); font-weight: 600; }
+
+  .panel-body { flex: 1; overflow-y: auto; min-height: 0; padding: 12px 12px; border-top: 1px solid var(--line); }
+  .pview { display: none; }
+  .pview.active { display: block; }
+
+  .tree-row {
+    display: flex; align-items: center; gap: 8px;
+    height: 30px; padding: 0 10px; border-radius: 8px;
+    font-size: 12.5px; color: var(--ink);
+    white-space: nowrap;
+  }
+  .tree-row:hover { background: var(--bg-hover); }
+  .tree-row.active { background: var(--green-wash); color: var(--green-deep); font-weight: 600; }
+  .tree-row svg { color: var(--ink-3); flex: none; }
+  .tree-row.active svg { color: var(--green); }
+  .tree-row .tw { color: var(--ink-3); font-size: 9px; width: 10px; }
+  .tree-row .depth-1 { margin-left: 18px; }
+  .tree-row .depth-2 { margin-left: 36px; }
+
+  .diff-file { border: 1px solid var(--line); border-radius: 12px; background: var(--bg-window); overflow: hidden; margin-bottom: 12px; }
+  .diff-head {
+    display: flex; align-items: center; gap: 9px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono); font-size: 12px;
+  }
+  .diff-head .df-name { color: var(--ink); font-weight: 600; }
+  .diff-head .df-stat { margin-left: auto; font-family: var(--sans); font-size: 12px; }
+  .diff-head .df-stat b { font-weight: 600; }
+  .diff-head .df-stat .add { color: var(--green-deep); }
+  .diff-head .df-stat .del { color: var(--red); }
+  .diff-lines { font-family: var(--mono); font-size: 12px; line-height: 2; padding: 6px 0; }
+  .dl { display: grid; grid-template-columns: 34px 34px minmax(0, 1fr); gap: 8px; padding: 0 12px; white-space: pre; }
+  .dl .ln { color: var(--ink-3); text-align: right; }
+  .dl code { color: #24292f; font-family: inherit; }
+  .dl .sg { display: inline-block; width: 15px; }
+  .dl.add { background: #e6f7ee; }
+  .dl.add .sg { color: var(--green-deep); }
+  .dl.add code { color: #067647; }
+  .dl.del { background: var(--red-wash); }
+  .dl.del .sg { color: var(--red); }
+  .dl.del code { color: #b42318; }
+  .dl.hunk code { color: var(--blue); font-size: 11px; }
+
+  .browser-bar {
+    display: flex; align-items: center; gap: 8px;
+    border: 1px solid var(--line); border-radius: 999px;
+    background: var(--bg-window);
+    padding: 7px 14px;
+    font-family: var(--mono); font-size: 12px; color: var(--ink-2);
+    margin-bottom: 12px;
+  }
+  .browser-bar .b-ico { color: var(--ink-3); }
+  .browser-bar .b-url { flex: 1; }
+  .browser-view {
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--bg-window);
+    height: 430px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    color: var(--ink-3); font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="proto-note">
+  <b>设计原型 v2 · 参考 WorkBuddy（浅色工作台）</b>
+  <span>白底 / 浅灰侧栏 / 大圆角 / 无气泡 Agent 回复（头像 + 已完成状态）/ 大输入框 + 深色圆形发送钮</span>
+  <span class="sp"></span>
+  <span>工作区三 Tab、工具卡片可点</span>
+</div>
+
+<div class="stage">
+  <div class="shell">
+
+    <!-- 模拟原生标题栏 -->
+    <div class="titlebar">
+      <span class="tb-name"><i>🪶</i>Qualia Code</span>
+      <div class="tb-controls">
+        <span>─</span><span>▢</span><span class="close">✕</span>
+      </div>
+    </div>
+
+    <div class="columns">
+
+      <!-- ===== 侧栏 ===== -->
+      <aside class="rail">
+        <div class="brand">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#0aa562" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/>
+          </svg>
+          <span class="b-name">Qualia Code</span>
+        </div>
+
+        <div class="search">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+          <input placeholder="搜索会话" />
+        </div>
+
+        <button class="new-chat">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          新建会话
+        </button>
+
+        <nav class="nav">
+          <div class="nav-item active">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            对话
+          </div>
+          <div class="nav-item">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+            定时任务
+          </div>
+          <div class="nav-item">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            资料中心
+          </div>
+          <div class="nav-item">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            技能管理
+          </div>
+          <div class="nav-item">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a5 5 0 0 1 5 5c0 2.5-2 4.5-2 7h-6c0-2.5-2-4.5-2-7a5 5 0 0 1 5-5z"/><line x1="9" y1="18" x2="15" y2="18"/><line x1="10" y1="21" x2="14" y2="21"/></svg>
+            记忆管理
+          </div>
+        </nav>
+
+        <div class="rail-label">会话库</div>
+        <div class="sessions">
+          <div class="session active">
+            <div class="s-name">修复启动失败</div>
+            <div class="s-meta"><span class="s-dot"></span>qualia-code-master · 刚刚</div>
+          </div>
+          <div class="session">
+            <div class="s-name">官网首页设计</div>
+            <div class="s-meta"><span class="s-dot idle"></span>qualia-website · 2 小时前</div>
+          </div>
+          <div class="session">
+            <div class="s-name">查询诊断记录</div>
+            <div class="s-meta"><span class="s-dot idle"></span>open-ontology · 昨天</div>
+          </div>
+          <div class="session">
+            <div class="s-name">定时任务排查</div>
+            <div class="s-meta"><span class="s-dot idle"></span>qualia-code-master · 周二</div>
+          </div>
+        </div>
+
+        <div class="rail-foot">
+          <span class="avatar">Q</span>
+          <span class="u-name">85408<small>已绑定 2 个工作区</small></span>
+          <button class="icon-btn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- ===== 聊天区 ===== -->
+      <main class="chat">
+        <div class="chat-head">
+          <span class="c-title">修复启动失败</span>
+          <span class="chip green">◈ qualia-code-master</span>
+          <span class="chip">◆ glm-5.3-flash</span>
+          <span class="sp"></span>
+          <span class="chip">夜间</span>
+        </div>
+
+        <div class="chat-scroll">
+          <div class="msg-user">
+            <div class="u-bubble">启动时 9090 端口被占用，帮我排查一下</div>
+          </div>
+
+          <div class="msg-agent">
+            <div class="agent-row">
+              <span class="agent-avatar">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/></svg>
+              </span>
+              <div class="agent-body">
+                <div class="agent-id">
+                  <span class="a-name">Qualia</span>
+                  <span class="a-status">已完成 <b>3m12s</b> ›</span>
+                </div>
+
+                <div class="agent-text">
+                  查到了——<b>9090 被 open-ontology 的后端占用</b>（PID 17364，今天 05:42 启动）。<span class="dim">这是并行会话的服务，不能杀；建议把 Qualia 的端口挪到 9091。</span>
+
+                  <h3>排查过程</h3>
+                  <table class="data-table">
+                    <tr><th style="width:26%">检查项</th><th style="width:42%">命令 / 依据</th><th>结果</th></tr>
+                    <tr><td>端口占用</td><td><span class="inline-code">netstat -ano | findstr :9090</span></td><td>PID 17364 LISTENING</td></tr>
+                    <tr><td>进程归属</td><td><span class="inline-code">tasklist /fi "PID eq 17364"</span></td><td>java · open-ontology 会话</td></tr>
+                    <tr><td>处置建议</td><td>修改配置端口，不动并行服务</td><td>9090 → <b style="color:var(--green-deep)">9091</b></td></tr>
+                  </table>
+
+                  <div class="tool-card open" id="toolCard">
+                    <div class="tool-card-head" onclick="toggleTool()">
+                      <span class="tc-mark">✻</span>
+                      <span>拆解任务 · 3 步</span>
+                      <span class="tc-arrow">▶</span>
+                      <span class="sp"></span>
+                      <span class="tc-badge">已完成 2/3</span>
+                    </div>
+                    <div class="tool-steps">
+                      <div class="tstep"><span class="st-mark">✓</span><span class="st-text"><span class="inline-code">netstat -ano | findstr :9090</span></span><span class="st-note">0.4s</span></div>
+                      <div class="tstep"><span class="st-mark">✓</span><span class="st-text">定位占用进程 <span class="inline-code">PID 17364 · java</span></span><span class="st-note">0.2s</span></div>
+                      <div class="tstep"><span class="st-mark run">●</span><span class="st-text">修改 <span class="inline-code">application.yml</span> 端口 9090 → 9091</span><span class="st-note">等待确认</span></div>
+                    </div>
+                  </div>
+
+                  <div class="codeblock">
+                    <div class="cb-head"><span>qualia-code/src/main/resources/application.yml</span><span class="cb-copy">复制</span></div>
+                    <pre><span class="c">server:</span>
+  <span class="k">port</span>: <span class="n">9091</span>   <span class="c"># 避开 open-ontology 的 9090</span>
+  <span class="k">address</span>: <span class="n">127.0.0.1</span></pre>
+                  </div>
+
+                  确认后我直接改掉并重启验证；也可以只改本次启动参数 <span class="inline-code">-p 9091</span> 不动配置。
+                  <ol>
+                    <li>改动仅涉及 <span class="inline-code">application.yml</span> 一处，重启后生效</li>
+                    <li>Web 与桌面端共享同一配置，端口一并生效</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer">
+          <textarea placeholder="今天帮你做些什么？@ 引用文件，/ 调用技能与指令"></textarea>
+          <div class="c-bar">
+            <button class="c-plus">+</button>
+            <button class="c-chip">◈ 工作区: <b>qualia-code-master</b> <i>▾</i></button>
+            <button class="c-chip">◆ <b>glm-5.3-flash</b> <i>▾</i></button>
+            <span class="c-sp"></span>
+            <span class="c-hint">token 12.4k</span>
+            <button class="c-send">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <!-- ===== 工作区面板 ===== -->
+      <aside class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="p-name">qualia-code-master</span>
+            <span class="sp"></span>
+            <span class="max">⤢</span>
+          </div>
+          <div class="ptabs">
+            <button class="ptab active" data-view="files" onclick="switchTab(this)">文件</button>
+            <button class="ptab" data-view="changes" onclick="switchTab(this)">审查</button>
+            <button class="ptab" data-view="browser" onclick="switchTab(this)">浏览器</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <!-- 文件 -->
+          <div class="pview active" data-view="files">
+            <div class="tree-row"><span class="tw">▾</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              qualia-code-ui
+            </div>
+            <div class="tree-row depth-1"><span class="tw">▾</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              src
+            </div>
+            <div class="tree-row depth-2 active">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              index.css
+            </div>
+            <div class="tree-row depth-2">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              App.vue
+            </div>
+            <div class="tree-row depth-1"><span class="tw">▸</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              components
+            </div>
+            <div class="tree-row depth-1">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              package.json
+            </div>
+            <div class="tree-row depth-1">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              vite.config.ts
+            </div>
+            <div class="tree-row"><span class="tw">▾</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              qualia-code
+            </div>
+            <div class="tree-row">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              README.md
+            </div>
+          </div>
+
+          <!-- 审查 -->
+          <div class="pview" data-view="changes">
+            <div class="diff-file">
+              <div class="diff-head">
+                <span class="df-name">styles/index.css</span>
+                <span class="df-stat"><b class="add">+12</b> <b class="del">-4</b></span>
+              </div>
+              <div class="diff-lines">
+                <div class="dl hunk"><span></span><span></span><code>@@ -283,9 +283,15 @@</code></div>
+                <div class="dl"><span class="ln">283</span><span class="ln">283</span><code>.app {</code></div>
+                <div class="dl"><span class="ln">284</span><span class="ln">284</span><code>    width: 100%;</code></div>
+                <div class="dl del"><span class="ln">295</span><span></span><code><span class="sg">-</span>    border-top: 1px solid var(--border-line-2);</code></div>
+                <div class="dl add"><span></span><span class="ln">285</span><code><span class="sg">+</span>    background: var(--bg-sidebar);</code></div>
+                <div class="dl add"><span></span><span class="ln">286</span><code><span class="sg">+</span>}</code></div>
+                <div class="dl add"><span></span><span class="ln">287</span><code><span class="sg">+</span>.main {</code></div>
+                <div class="dl add"><span></span><span class="ln">288</span><code><span class="sg">+</span>    background: var(--bg-app);</code></div>
+                <div class="dl add"><span></span><span class="ln">289</span><code><span class="sg">+</span>    border: 1px solid var(--border-line-2);</code></div>
+                <div class="dl add"><span></span><span class="ln">290</span><code><span class="sg">+</span>    border-top-left-radius: 16px;</code></div>
+              </div>
+            </div>
+            <div class="diff-file">
+              <div class="diff-head">
+                <span class="df-name">App.vue</span>
+                <span class="df-stat"><b class="add">+3</b> <b class="del">-1</b></span>
+              </div>
+              <div class="diff-lines">
+                <div class="dl add"><span></span><span class="ln">52</span><code><span class="sg">+</span>&lt;div class="app"&gt;</code></div>
+                <div class="dl del"><span class="ln">52</span><span></span><code><span class="sg">-</span>&lt;div class="app" data-shell&gt;</code></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 浏览器 -->
+          <div class="pview" data-view="browser">
+            <div class="browser-bar">
+              <span class="b-ico">⟳</span>
+              <span class="b-url">http://localhost:9091</span>
+              <span class="b-ico">↗</span>
+            </div>
+            <div class="browser-view">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+              内置浏览器预览
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchTab(btn) {
+    document.querySelectorAll('.ptab').forEach((b) => b.classList.toggle('active', b === btn))
+    const view = btn.dataset.view
+    document.querySelectorAll('.pview').forEach((v) => v.classList.toggle('active', v.dataset.view === view))
+  }
+  function toggleTool() {
+    document.getElementById('toolCard').classList.toggle('open')
+  }
+</script>
+
+</body>
+</html>

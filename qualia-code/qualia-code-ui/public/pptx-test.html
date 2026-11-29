@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>pptx 对照实验</title>
+<style>
+  body { margin: 0; background: #080a10; display: flex; justify-content: center; padding: 16px; }
+  #c { width: 880px; }
+  #log { position: fixed; top: 8px; left: 12px; color: #8f97ae; font: 12px monospace; z-index: 9; white-space: pre; }
+</style>
+</head>
+<body>
+<div id="log"></div>
+<div id="c"></div>
+<script type="module">
+  const log = (s) => { document.getElementById('log').textContent += s + '\n' }
+  const { init } = await import('/node_modules/pptx-preview/dist/pptx-preview.es.js')
+  for (const f of ['test-full.pptx', 'test-poi.pptx']) {
+    try {
+      const res = await fetch(f)
+      const buf = await res.arrayBuffer()
+      const el = document.createElement('div')
+      el.style.background = '#fff'
+      el.style.marginBottom = '10px'
+      document.getElementById('c').appendChild(el)
+      const previewer = init(el, { width: 800, height: 450, mode: 'list' })
+      await previewer.preview(buf)
+      log(f + ': slides=' + previewer.slideCount + ' w=' + previewer.width + ' h=' + previewer.height)
+    } catch (e) {
+      log(f + ': ERROR ' + (e.message || e))
+    }
+  }
+</script>
+</body>
+</html>

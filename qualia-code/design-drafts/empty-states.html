@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Qualia Code · 四页空状态设计对照板（V4 大图留白式）</title>
+<style>
+  :root {
+    --bg-app: #080a10;
+    --bg-panel: #0d0f15;
+    --bg-raise: #101218;
+    --bg-hover: rgba(255, 255, 255, 0.04);
+    --line: #1e2229;
+    --line-2: #2b3039;
+    --text-primary: #e4e9f2;
+    --text-secondary: #8f97ae;
+    --text-muted: #4f566b;
+    --mat-card: #14161c;
+    --mat-line: #1e2229;
+    --mat-accent: #8fb3d9;
+    --mat-accent-wash: rgba(143, 179, 217, 0.1);
+    --mat-faint: #5b6572;
+    --mat-mut: #8b94a3;
+    --accent-gradient: linear-gradient(145deg, #f0f6fc, #8b949e);
+    --accent-ink: #0d1117;
+    --green: #4ade80;
+    --radius-lg: 12px;
+    --sans: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  }
+
+  @font-face {
+    font-family: 'FA Solid';
+    src: url('../qualia-code-ui/node_modules/@fortawesome/fontawesome-free/webfonts/fa-solid-900.woff2') format('woff2');
+    font-weight: 900; font-display: block;
+  }
+  .fa {
+    font-family: 'FA Solid'; font-weight: 900; font-style: normal;
+    display: inline-block; line-height: 1; -webkit-font-smoothing: antialiased;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans); font-size: 14px; line-height: 1.7;
+    background: #101216; color: var(--text-primary);
+    padding: 24px;
+  }
+  .board-note {
+    max-width: 1120px; margin: 0 auto 16px;
+    padding: 10px 16px;
+    background: #171a20; border: 1px dashed #333a45; border-radius: 10px;
+    font-size: 12.5px; color: var(--text-secondary);
+  }
+  .board-note b { color: var(--mat-accent); font-weight: 600; }
+
+  .cmp { max-width: 1120px; margin: 0 auto 24px; border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; }
+  .cmp table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .cmp th, .cmp td { padding: 8px 16px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .cmp tr:last-child td { border-bottom: none; }
+  .cmp th { background: var(--bg-raise); color: var(--text-secondary); font-weight: 600; width: 96px; }
+  .cmp td { color: var(--text-secondary); }
+  .ver-chip { display: inline-block; font-family: var(--mono); font-size: 10.5px; border-radius: 999px; padding: 1px 10px; margin-right: 6px; vertical-align: 1px; }
+  .ver-chip.v4 { color: #06130a; background: var(--green); border: 1px solid var(--green); font-weight: 700; }
+  .ver-chip.v5 { color: #0d1117; background: var(--mat-accent); border: 1px solid var(--mat-accent); font-weight: 700; }
+  .ver-chip.v6 { color: #0d1117; background: var(--green); border: 1px solid var(--green); font-weight: 700; }
+  .ver-chip.v7 { color: #0d1117; background: var(--mat-accent); border: 1px solid var(--mat-accent); font-weight: 700; }
+
+  /* ===== V7 · 纵排终版（插画上置 + 描述加强）——已拍板 ===== */
+  .empty.duo {
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 28px 44px;
+    text-align: center;
+  }
+  .empty.duo .art2 { width: 192px; height: 114px; flex: none; margin-bottom: 12px; }
+  .empty.duo .art2 svg { width: 100%; height: 100%; display: block; }
+  .empty.duo .dtx { max-width: 430px; display: flex; flex-direction: column; align-items: center; }
+  .empty.duo .e-h3 { font-size: 16px; }
+  .empty.duo .e-sub {
+    margin: 8px 0 0; font-size: 12.5px; line-height: 1.85;
+    color: var(--text-secondary); max-width: 400px;
+  }
+  .empty.duo .acts { margin-top: 16px; }
+
+  /* ===== V6 · 玻璃悬浮卡式 ===== */
+  .empty.glass { position: relative; overflow: hidden; }
+  .empty.glass::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(16rem 10rem at 28% 22%, var(--g6-a, rgba(143, 179, 217, 0.12)), transparent 65%),
+      radial-gradient(16rem 10rem at 74% 86%, var(--g6-b, rgba(74, 222, 128, 0.1)), transparent 65%);
+  }
+  .empty.glass .gcard {
+    position: relative; z-index: 1;
+    width: min(380px, 88%);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 16px;
+    padding: 26px 28px 24px;
+    display: flex; flex-direction: column; align-items: center;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+  }
+  .empty.glass .gicon {
+    width: 44px; height: 44px; border-radius: 13px;
+    display: grid; place-items: center; font-size: 18px;
+    background: var(--g6-ico-wash, rgba(143, 179, 217, 0.14));
+    color: var(--g6-ico, var(--mat-accent));
+    margin-bottom: 13px;
+  }
+  .empty.glass .e-h3 { font-size: 15.5px; }
+  .empty.glass .e-sub { margin: 4px 0 0; font-size: 12px; color: var(--text-secondary); }
+  .empty.glass .acts { margin-top: 16px; }
+  .ver-chip.v2 { color: var(--text-secondary); border: 1px solid var(--line-2); }
+  .ver-chip.v3 { color: var(--text-secondary); border: 1px solid var(--line-2); }
+
+  details { max-width: 1120px; margin: 0 auto 24px; }
+  details > summary {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px; margin-bottom: 14px;
+    background: var(--bg-raise); border: 1px solid var(--line); border-radius: 10px;
+    cursor: pointer; list-style: none;
+    font-size: 13px; color: var(--text-secondary); font-weight: 600;
+  }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::after { content: '＋'; margin-left: auto; color: var(--mat-faint); }
+  details[open] > summary::after { content: '－'; }
+
+  .sec-label { max-width: 1120px; margin: 8px auto 14px; display: flex; align-items: center; gap: 10px; }
+  .sec-label .ver-chip { font-size: 11.5px; padding: 2px 12px; }
+  .sec-label h2 { font-size: 14px; font-weight: 650; }
+  .sec-label .sp { flex: 1; height: 1px; background: var(--line); }
+  .grid { max-width: 1120px; margin: 0 auto 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  .mock {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex; flex-direction: column; height: 430px;
+  }
+  .mock-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-raise);
+  }
+  .mock-head h1 { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
+  .mock-head .count { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+  .mock-head .sp { flex: 1; }
+  .hbtn {
+    display: inline-flex; align-items: center; gap: 7px;
+    height: 30px; padding: 0 13px;
+    border: none; border-radius: 9px;
+    background: var(--text-primary); color: var(--bg-app);
+    font-size: 12.5px; font-weight: 600;
+  }
+  .hbtn .fa { font-size: 11px; }
+  .hbtn.ghost { background: transparent; color: var(--text-secondary); border: 1px solid var(--line-2); font-weight: 500; }
+
+  /* ===== V4 · 大图留白式 ===== */
+  .empty {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 24px;
+    background: var(--bg-app);
+    overflow: hidden;
+  }
+  .hero { width: 216px; height: 128px; margin-bottom: 10px; }
+  .hero svg { width: 100%; height: 100%; display: block; }
+  .e-h3 { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; color: var(--text-primary); }
+  .e-sub { margin: 5px 0 0; font-size: 12px; color: var(--text-muted); }
+  .acts { margin-top: 20px; }
+  .abtn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 12.5px; font-weight: 600;
+    border-radius: 9px; padding: 9px 20px;
+    background: var(--text-primary); border: none;
+    color: var(--bg-app);
+  }
+  .abtn:hover { filter: brightness(1.08); }
+  .abtn .fa { font-size: 11px; }
+  .abtn.primary {
+    background: var(--accent-gradient); border: none; color: var(--accent-ink);
+    box-shadow: var(--shadow-input);
+  }
+  .abtn.primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero { animation: hero-float 7s ease-in-out infinite alternate; }
+    @keyframes hero-float { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+  }
+
+  /* ===== V2/V3 旧语法（折叠保留） ===== */
+  .empty.centered { align-items: center; justify-content: center; text-align: center; }
+  .empty.centered .e-h3 { margin-top: 18px; font-size: 17px; }
+  .empty.centered .e-sub { margin: 8px auto 0; font-size: 12.5px; color: var(--text-secondary); max-width: 380px; }
+  .mark {
+    width: 66px; height: 66px; border-radius: 20px;
+    background: var(--mat-accent-wash);
+    border: 1px solid color-mix(in srgb, var(--mat-accent) 22%, transparent);
+    color: var(--mat-accent);
+    display: grid; place-items: center; font-size: 26px;
+  }
+  .steps { text-align: left; display: inline-block; margin: 16px 0 0; font-size: 12px; color: var(--mat-mut); line-height: 2.1; }
+  .steps .no { display: inline-block; width: 22px; font-family: var(--mono); font-size: 11px; color: var(--mat-faint); }
+  .steps .path { font-family: var(--mono); font-size: 11px; color: var(--text-secondary); }
+  .acts { margin-top: 20px; display: flex; align-items: center; gap: 12px; }
+  .empty.centered .acts { justify-content: center; }
+  .abtn.ghost2 { background: transparent; border: 1px solid var(--line-2); }
+  .abtn.ghost2:hover { background: var(--bg-hover); filter: none; }
+  .abtn.copy { border-style: dashed; color: var(--text-secondary); font-weight: 550; background: transparent; }
+  .cta-hint { margin-top: 16px; font-size: 12px; color: var(--mat-mut); }
+  .cta-hint b { font-weight: 600; color: var(--text-secondary); }
+  .future { margin-top: 10px; font-size: 10.5px; color: var(--mat-faint); }
+  .phrase { margin-top: 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .phrase .lbl { font-size: 11px; color: var(--mat-faint); }
+  .phrase .say {
+    display: flex; align-items: flex-start; gap: 8px;
+    max-width: 360px; text-align: left;
+    background: var(--bg-raise); border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 14px;
+    font-size: 12px; color: var(--text-secondary);
+  }
+  .phrase .say .q { color: var(--mat-faint); margin-top: 3px; font-size: 11px; }
+
+  .v3-head { text-align: center; padding-top: 6px; }
+  .v3-head .e-h3 { font-size: 16px; }
+  .v3-head .e-sub { margin: 6px auto 0; font-size: 12.5px; color: var(--text-secondary); }
+  .cards { display: flex; gap: 12px; margin-top: 22px; }
+  .ecard {
+    flex: 1; min-width: 0; text-align: left;
+    background: var(--mat-card); border: 1px solid var(--mat-line);
+    border-radius: var(--radius-lg);
+    padding: 14px 14px 12px;
+    position: relative;
+  }
+  .ecard .ec-ico {
+    width: 30px; height: 30px; border-radius: 9px;
+    background: var(--mat-accent-wash); color: var(--mat-accent);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 13px;
+  }
+  .ecard .ec-title { margin-top: 11px; font-size: 12.5px; font-weight: 600; }
+  .ecard .ec-desc { margin-top: 3px; font-size: 11.5px; line-height: 1.65; color: var(--mat-mut); }
+  .ecard .ec-desc .path { font-family: var(--mono); font-size: 10.5px; }
+  .ecard .ec-go { position: absolute; top: 12px; right: 12px; color: var(--mat-faint); font-size: 10px; }
+
+  /* ===== V5 · 幽灵字标式 ===== */
+  .empty.ghosted { position: relative; overflow: hidden; }
+  .empty.ghosted::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(22rem 11rem at 50% 30%, var(--g5-wash, rgba(143, 179, 217, 0.1)), transparent 68%);
+  }
+  .empty.ghosted .gi {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -60%);
+    font-size: 150px;
+    color: rgba(255, 255, 255, 0.026);
+  }
+  .empty.ghosted .gwrap {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .empty.ghosted .e-h3 { margin-top: 0; font-size: 17px; }
+  .empty.ghosted .e-sub { margin: 6px 0 0; font-size: 12px; color: var(--text-muted); }
+  .empty.ghosted .acts { margin-top: 22px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .empty.ghosted .gi { animation: ghost-drift 9s ease-in-out infinite alternate; }
+    @keyframes ghost-drift {
+      from { transform: translate(-50%, -56%) scale(1); }
+      to { transform: translate(-50%, -58%) scale(1.05); }
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="board-note">
+  <b>四页空状态 · V7 横排场景式</b> — 前六版唯一的横排构图：左侧小场景插画（轨道时钟 / 层叠文档 / 能力块 / 记忆星图）、右侧左对齐文字与按钮，一行内容零说明；V6 / V5 / V4 / V3 / V2 折叠保留可展开对比。
+</div>
+
+<div class="cmp">
+  <table>
+    <tr>
+      <th>六版对比</th>
+      <td>
+        <span class="ver-chip v7">V7</span>横排场景式（本稿）：小场景插画在左、文字按钮在右，横向构图——前六版唯一的横排，重心稳、留白足。<br />
+        <span class="ver-chip v6">V6</span>玻璃悬浮卡式：毛玻璃悬浮卡 + 双极光色晕——质感最好，内容有容器感。<br />
+        <span class="ver-chip v5">V5</span>幽灵字标式：幽灵图标沉底 + 专属色晕——氛围最好。<br />
+        <span class="ver-chip v4">V4</span>大图留白式：分层插画 + 一句话 + 单按钮。<br />
+        <span class="ver-chip v2">V2</span>竖排引导式：编号步骤——信息最全。<br />
+        <span class="ver-chip v3">V3</span>卡片行动式：三张可点卡片——路径最短。
+      </td>
+    </tr>
+    <tr>
+      <th>文字量</th>
+      <td>V7 / V6 / V5 / V4：每页 ≤ 2 行 &nbsp;|&nbsp; V2：约 5 行 &nbsp;|&nbsp; V3：约 3 行 + 卡片文案</td>
+    </tr>
+    <tr>
+      <th>取舍</th>
+      <td>V4 把「怎么做」交给按钮点开后的界面与文档，空状态只负责好看和唯一的下一步。</td>
+    </tr>
+  </table>
+</div>
+
+<!-- ================= V7 · 横排场景式 ================= -->
+<div class="sec-label"><span class="ver-chip v7">V7 · 已拍板终版</span><h2>插画上置纵排版（描述加强）</h2><span class="sp"></span></div>
+<div class="grid">
+
+  <!-- V7 定时任务 -->
+  <div class="mock">
+    <div class="mock-head">
+      <h1>定时任务</h1><span class="count">0/0</span><span class="sp"></span>
+      <span class="hbtn"><span class="fa">&#xf2b;</span>新建任务</span>
+    </div>
+    <div class="empty duo">
+      <div class="art2">
+        <svg viewBox="0 0 216 128">
+          <defs>
+            <radialGradient id="duo-b1" cx="50%" cy="55%" r="55%"><stop offset="0%" stop-color="rgba(143,179,217,0.14)"/><stop offset="100%" stop-color="rgba(143,179,217,0)"/></radialGradient>
+            <radialGradient id="duo-g1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(74,222,128,0.5)"/><stop offset="100%" stop-color="rgba(74,222,128,0)"/></radialGradient>
+          </defs>
+          <ellipse cx="108" cy="68" rx="98" ry="46" fill="url(#duo-b1)"/>
+          <ellipse cx="108" cy="66" rx="78" ry="40" fill="none" stroke="#2b3039" stroke-dasharray="2 6"/>
+          <circle cx="100" cy="66" r="27" fill="#10141a" stroke="#3a4250" stroke-width="1.4"/>
+          <polyline points="100,50 100,66 111,72" fill="none" stroke="#8fb3d9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="100" cy="66" r="2" fill="#8fb3d9"/>
+          <circle cx="172" cy="34" r="9" fill="url(#duo-g1)"/>
+          <circle cx="172" cy="34" r="4" fill="#4ade80"/>
+        </svg>
+      </div>
+      <div class="dtx">
+        <div class="e-h3">还没有定时任务</div>
+        <div class="e-sub">把重复的事交给时间：到点自动运行，结果直接回到会话里。支持每天、每周或自定义 cron 周期。</div>
+        <div class="acts"><span class="abtn"><span class="fa">&#xf2b;</span>新建任务</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V7 资料中心 -->
+  <div class="mock">
+    <div class="mock-head">
+      <h1>资料中心</h1><span class="count">0 篇文章</span><span class="sp"></span>
+      <span class="hbtn"><span class="fa">&#xf2b;</span>新建资料</span>
+    </div>
+    <div class="empty duo">
+      <div class="art2">
+        <svg viewBox="0 0 216 128">
+          <defs>
+            <radialGradient id="duo-b2" cx="50%" cy="55%" r="55%"><stop offset="0%" stop-color="rgba(74,222,128,0.12)"/><stop offset="100%" stop-color="rgba(74,222,128,0)"/></radialGradient>
+            <linearGradient id="duo-doc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a2030"/><stop offset="100%" stop-color="#131826"/></linearGradient>
+          </defs>
+          <ellipse cx="108" cy="70" rx="96" ry="44" fill="url(#duo-b2)"/>
+          <rect x="56" y="52" width="86" height="54" rx="8" fill="#12151d" stroke="#242a33" transform="rotate(-7 99 79)"/>
+          <rect x="66" y="42" width="86" height="54" rx="8" fill="#12151d" stroke="#2b3039" transform="rotate(-3 109 69)"/>
+          <rect x="76" y="32" width="86" height="54" rx="8" fill="url(#duo-doc)" stroke="#3a4250"/>
+          <rect x="88" y="44" width="34" height="4" rx="2" fill="#4ade80"/>
+          <line x1="88" y1="56" x2="148" y2="56" stroke="#2b3039" stroke-width="2" stroke-linecap="round"/>
+          <line x1="88" y1="63" x2="140" y2="63" stroke="#242a33" stroke-width="2" stroke-linecap="round"/>
+          <line x1="88" y1="70" x2="145" y2="70" stroke="#242a33" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="dtx">
+        <div class="e-h3">资料库还是空的</div>
+        <div class="e-sub">导入的文件会成为可检索、可引用的知识底座——支持 md / pdf / docx / html 与网页链接，对话里 @ 即可引用原文。</div>
+        <div class="acts"><span class="abtn"><span class="fa">&#xf2b;</span>新建资料</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V7 技能管理 -->
+  <div class="mock">
+    <div class="mock-head">
+      <h1>技能管理</h1><span class="count">0 个已安装</span><span class="sp"></span>
+      <span class="hbtn"><span class="fa">&#xf021;</span>重新扫描</span>
+      <span class="hbtn ghost"><span class="fa">&#xf54e;</span>技能市场</span>
+    </div>
+    <div class="empty duo">
+      <div class="art2">
+        <svg viewBox="0 0 216 128">
+          <defs>
+            <radialGradient id="duo-g3" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="rgba(74,222,128,0.22)"/><stop offset="100%" stop-color="rgba(74,222,128,0)"/></radialGradient>
+            <linearGradient id="duo-cube" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="rgba(74,222,128,0.34)"/><stop offset="100%" stop-color="rgba(74,222,128,0.1)"/></linearGradient>
+          </defs>
+          <ellipse cx="108" cy="72" rx="92" ry="44" fill="url(#duo-g3)" opacity="0.5"/>
+          <path d="M108 76 L70 92 L108 108 L146 92 Z" fill="#12151d" stroke="#2b3039"/>
+          <path d="M108 62 L70 78 L108 94 L146 78 Z" fill="#12151d" stroke="#333a45"/>
+          <path d="M108 46 L70 62 L108 78 L146 62 Z" fill="url(#duo-cube)" stroke="#4ade80"/>
+          <path d="M84 76 L84 62 M132 76 L132 62 M108 92 L108 78" stroke="#242a33"/>
+        </svg>
+      </div>
+      <div class="dtx">
+        <div class="e-h3">还没有安装技能</div>
+        <div class="e-sub">技能是可复用的专业能力：放进技能目录，对话里输入 / 即可调用；也可以去技能市场挑选现成的。</div>
+        <div class="acts"><span class="abtn"><span class="fa">&#xf021;</span>重新扫描</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V7 记忆管理 -->
+  <div class="mock">
+    <div class="mock-head">
+      <h1>记忆管理</h1><span class="count">0 条记忆</span><span class="sp"></span>
+      <span class="hbtn"><span class="fa">&#xf2b;</span>添加记忆</span>
+    </div>
+    <div class="empty duo">
+      <div class="art2">
+        <svg viewBox="0 0 216 128">
+          <defs>
+            <radialGradient id="duo-g4" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(74,222,128,0.45)"/><stop offset="100%" stop-color="rgba(74,222,128,0)"/></radialGradient>
+            <radialGradient id="duo-b4" cx="50%" cy="55%" r="55%"><stop offset="0%" stop-color="rgba(143,179,217,0.12)"/><stop offset="100%" stop-color="rgba(143,179,217,0)"/></radialGradient>
+          </defs>
+          <ellipse cx="108" cy="66" rx="94" ry="46" fill="url(#duo-b4)"/>
+          <path d="M108 62 L60 44 M108 62 L52 84 M108 62 L156 40 M108 62 L164 84" stroke="#242a33"/>
+          <circle cx="60" cy="44" r="6" fill="#12151d" stroke="#3a4250"/>
+          <circle cx="52" cy="84" r="5" fill="#12151d" stroke="#333a45"/>
+          <circle cx="156" cy="40" r="5" fill="#12151d" stroke="#333a45"/>
+          <circle cx="164" cy="84" r="6" fill="#12151d" stroke="#3a4250"/>
+          <circle cx="108" cy="62" r="12" fill="url(#duo-g4)"/>
+          <circle cx="108" cy="62" r="6" fill="#4ade80"/>
+        </svg>
+      </div>
+      <div class="dtx">
+        <div class="e-h3">记忆库还是空的</div>
+        <div class="e-sub">记忆是跨会话的长期约定：偏好、口径、不复述就忘的规矩。在任意对话里说一句「记一下…」，Agent 就会替你记下来。</div>
+        <div class="acts"><span class="abtn"><span class="fa">&#xf2b;</span>手动添加一条</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<details>
+  <summary><span class="ver-chip v6">V6</span>玻璃悬浮卡式（毛玻璃悬浮卡 + 双极光色晕）</summary>
+  <div class="sec-label"><span class="ver-chip v6">V6 · 玻璃悬浮卡式</span><h2>毛玻璃悬浮卡 + 双极光色晕 + 两行文字</h2><span class="sp"></span></div>
+<div class="grid">
+
+  <!-- V6 定时任务 -->
+  <div class="mock">
+    <div class="mock-head">
+      <h1>定时任务</h1><span class="count">0/0</span><span class="sp"></span>
+      <span class="hbtn"><span class="fa">&#xf2b;</span>新建任务</span>
+    </div>
+    <div class="empty glass" style="--g6-a: rgba(143,179,217,0.13); --g6-b: rgba(74,222,128,0.09); --g6-ico-wash: rgba(143,179,217,0.14); --g6-ico: #8fb3d9;">
+      <div class="gcard">
+        <span class="gicon"><span class="fa">&#xf017;</span></span>
+        <div class="e-h3">还没有定时任务</div>
+        <div class="e-sub">到点自动运行，结果回到会话</div>
+        <div class="acts"><span class="abtn"><span class="fa">&#xf2b;</span>新建任务</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V6 资料中心 -->
+  <div class="mock">
+    <div class="mock-head">
+      <h1>资料中心</h1><span class="count">0 篇文章</span><span class="sp"></span>
+      <span class="hbtn"><span class="fa">&#xf2b;</span>新建资料</span>
+    </div>
+    <div class="empty glass" style="--g6-a: rgba(74,222,128,0.10); --g6-b: rgba(143,179,217,0.08); --g6-ico-wash: rgba(74,222,128,0.12); --g6-ico: #4ade80;">
+      <div class="gcard">
+        <span class="gicon"><span class="fa">&#xf518;</span></span>
+        <div class="e-h3">资料库还是空的</div>
+        <div class="e-sub">导入文件，对话即可引用</div>
+        <div class="acts"><span class="abtn"><span class="fa">&#xf2b;</span>新建资料</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V6 技能管理 -->
+  <div class="mock">
+    <div class="mock-head">
+      <h1>技能管理</h1><span class="count">0 个已安装</span><span class="sp"></span>
+      <span class="hbtn"><span class="fa">&#xf021;</span>重新扫描</span>
+      <span class="hbtn ghost"><span class="fa">&#xf54e;</span>技能市场</span>
+    </div>
+    <div class="empty glass" style="--g6-a: rgba(230,184,119,0.11); --g6-b: rgba(217,119,6,0.07); --g6-ico-wash: rgba(230,184,119,0.13); --g6-ico: #e6b877;">
+      <div class="gcard">
+        <span class="gicon"><span class="fa">&#xf5fd;</span></span>
+        <div class="e-h3">还没有安装技能</div>
+        <div class="e-sub">对话里输入 / 即可调用</div>
+        <div class="acts"><span class="abtn"><span class="fa">&#xf021;</span>重新扫描</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V6 记忆管理 -->
+  <div class="mock">
+    <div class="mock-head">
+      <h1>记忆管理</h1><span class="count">0 条记忆</span><span class="sp"></span>
+      <span class="hbtn"><span class="fa">&#xf2b;</span>添加记忆</span>
+    </div>
+    <div class="empty glass" style="--g6-a: rgba(126,231,135,0.10); --g6-b: rgba(143,179,217,0.09); --g6-ico-wash: rgba(126,231,135,0.12); --g6-ico: #7ee787;">
+      <div class="gcard">
+        <span class="gicon"><span class="fa">&#xf5dc;</span></span>
+        <div class="e-h3">记忆库还是空的</div>
+        <div class="e-sub">对话里说「记一下…」就能记住</div>
+        <div class="acts"><span class="abtn"><span class="fa">&#xf2b;</span>手动添加一条</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</details>
+
+<details>
+  <summary><span class="ver-chip v5">V5</span>幽灵字标式（幽灵大图标沉底 + 专属色晕）</summary>
+  <div class="sec-label"><span class="ver-chip v5">V5 · 幽灵字标式</span><h2>幽灵大图标沉底 + 专属色晕 + 两行文字</h2><span class="sp"></span></div>
+<div class="grid">
+
+  <!-- V5 定时任务：蓝晕 + 幽灵时钟 -->
+  <div class="mock">
+    <div class="mock-head">
+      <h1>定时任务</h1><span class="count">0/0</span><span class="sp"></span>
+      <span class="hbtn"><span class="fa">&#xf2b;</span>新建任务</span>
+    </div>
+    <div class="empty ghosted" style="--g5-wash: rgba(143, 179, 217, 0.10);">
+      <span class="gi fa">&#xf017;</span>
+      <div class="gwrap">
+        <div class="e-h3">还没有定时任务</div>
+        <div class="e-sub">到点自动运行，结果回到会话</div>
+        <div class="acts"><span class="abtn"><span class="fa">&#xf2b;</span>新建任务</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V5 资料中心：绿晕 + 幽灵书 -->
+  <div class="mock">
+    <div class="mock-head">
+      <h1>资料中心</h1><span class="count">0 篇文章</span><span class="sp"></span>
+      <span class="hbtn"><span class="fa">&#xf2b;</span>新建资料</span>
+    </div>
+    <div class="empty ghosted" style="--g5-wash: rgba(74, 222, 128, 0.08);">
+      <span class="gi fa">&#xf518;</span>
+      <div class="gwrap">
+        <div class="e-h3">资料库还是空的</div>
+        <div class="e-sub">导入文件，对话即可引用</div>
+        <div class="acts"><span class="abtn"><span class="fa">&#xf2b;</span>新建资料</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V5 技能管理：琥珀晕 + 幽灵层叠 -->
+  <div class="mock">
+    <div class="mock-head">
+      <h1>技能管理</h1><span class="count">0 个已安装</span><span class="sp"></span>
+      <span class="hbtn"><span class="fa">&#xf021;</span>重新扫描</span>
+      <span class="hbtn ghost"><span class="fa">&#xf54e;</span>技能市场</span>
+    </div>
+    <div class="empty ghosted" style="--g5-wash: rgba(230, 184, 119, 0.08);">
+      <span class="gi fa">&#xf5fd;</span>
+      <div class="gwrap">
+        <div class="e-h3">还没有安装技能</div>
+        <div class="e-sub">对话里输入 / 即可调用</div>
+        <div class="acts"><span class="abtn"><span class="fa">&#xf021;</span>重新扫描</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V5 记忆管理：青绿晕 + 幽灵大脑 -->
+  <div class="mock">
+    <div class="mock-head">
+      <h1>记忆管理</h1><span class="count">0 条记忆</span><span class="sp"></span>
+      <span class="hbtn"><span class="fa">&#xf2b;</span>添加记忆</span>
+    </div>
+    <div class="empty ghosted" style="--g5-wash: rgba(126, 231, 135, 0.07);">
+      <span class="gi fa">&#xf5dc;</span>
+      <div class="gwrap">
+        <div class="e-h3">记忆库还是空的</div>
+        <div class="e-sub">对话里说「记一下…」就能记住</div>
+        <div class="acts"><span class="abtn"><span class="fa">&#xf2b;</span>手动添加一条</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</details>
+
+<!-- ================= V4 · 大图留白式（折叠保留） ================= -->
+<details>
+  <summary><span class="ver-chip v4">V4</span>大图留白式（插画主导 + 一句话 + 单按钮）</summary>
+  <div class="sec-label"><span class="ver-chip v4">V4 · 大图留白式</span><h2>插画主导 + 一句话 + 单按钮</h2><span class="sp"></span></div>
+<div class="grid">
+
+  <!-- V4 定时任务：轨道时钟 -->
+  <div class="mock">
+    <div class="mock-head">
+      <h1>定时任务</h1><span class="count">0/0</span><span class="sp"></span>
+      <span class="hbtn"><span class="fa">&#xf2b;</span>新建任务</span>
+    </div>
+    <div class="empty">
+      <div class="hero">
+        <svg viewBox="0 0 216 128">
+          <defs>
+            <radialGradient id="glow-b" cx="50%" cy="55%" r="55%">
+              <stop offset="0%" stop-color="rgba(143,179,217,0.14)"/><stop offset="100%" stop-color="rgba(143,179,217,0)"/>
+            </radialGradient>
+            <radialGradient id="glow-g" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(74,222,128,0.5)"/><stop offset="100%" stop-color="rgba(74,222,128,0)"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="108" cy="68" rx="98" ry="46" fill="url(#glow-b)"/>
+          <ellipse cx="108" cy="66" rx="78" ry="40" fill="none" stroke="#2b3039" stroke-dasharray="2 6"/>
+          <ellipse cx="108" cy="66" rx="52" ry="27" fill="none" stroke="#242a33"/>
+          <circle cx="100" cy="66" r="27" fill="#10141a" stroke="#3a4250" stroke-width="1.4"/>
+          <polyline points="100,50 100,66 111,72" fill="none" stroke="#8fb3d9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="100" cy="66" r="2" fill="#8fb3d9"/>
+          <circle cx="172" cy="34" r="9" fill="url(#glow-g)"/>
+          <circle cx="172" cy="34" r="4" fill="#4ade80"/>
+          <circle cx="42" cy="44" r="2.5" fill="#3a4250"/>
+          <circle cx="66" cy="88" r="2" fill="#333a45"/>
+        </svg>
+      </div>
+      <div class="e-h3">还没有定时任务</div>
+      <div class="e-sub">到点自动运行，结果回到会话</div>
+      <div class="acts"><span class="abtn"><span class="fa">&#xf2b;</span>新建任务</span></div>
+    </div>
+  </div>
+
+  <!-- V4 资料中心：层叠文档 -->
+  <div class="mock">
+    <div class="mock-head">
+      <h1>资料中心</h1><span class="count">0 篇文章</span><span class="sp"></span>
+      <span class="hbtn"><span class="fa">&#xf2b;</span>新建资料</span>
+    </div>
+    <div class="empty">
+      <div class="hero">
+        <svg viewBox="0 0 216 128">
+          <defs>
+            <radialGradient id="glow-b2" cx="50%" cy="55%" r="55%">
+              <stop offset="0%" stop-color="rgba(143,179,217,0.14)"/><stop offset="100%" stop-color="rgba(143,179,217,0)"/>
+            </radialGradient>
+            <linearGradient id="doc-top" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1a2030"/><stop offset="100%" stop-color="#131826"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="108" cy="70" rx="96" ry="44" fill="url(#glow-b2)"/>
+          <rect x="56" y="52" width="86" height="54" rx="8" fill="#12151d" stroke="#242a33" transform="rotate(-7 99 79)"/>
+          <rect x="66" y="42" width="86" height="54" rx="8" fill="#12151d" stroke="#2b3039" transform="rotate(-3 109 69)"/>
+          <rect x="76" y="32" width="86" height="54" rx="8" fill="url(#doc-top)" stroke="#3a4250"/>
+          <rect x="88" y="44" width="34" height="4" rx="2" fill="#4ade80"/>
+          <line x1="88" y1="56" x2="148" y2="56" stroke="#2b3039" stroke-width="2" stroke-linecap="round"/>
+          <line x1="88" y1="63" x2="140" y2="63" stroke="#242a33" stroke-width="2" stroke-linecap="round"/>
+          <line x1="88" y1="70" x2="145" y2="70" stroke="#242a33" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="164" cy="42" r="2.5" fill="#3a4250"/>
+          <circle cx="52" cy="40" r="2" fill="#333a45"/>
+        </svg>
+      </div>
+      <div class="e-h3">资料库还是空的</div>
+      <div class="e-sub">导入文件，对话即可引用</div>
+      <div class="acts"><span class="abtn"><span class="fa">&#xf2b;</span>新建资料</span></div>
+    </div>
+  </div>
+
+  <!-- V4 技能管理：层叠能力块 -->
+  <div class="mock">
+    <div class="mock-head">
+      <h1>技能管理</h1><span class="count">0 个已安装</span><span class="sp"></span>
+      <span class="hbtn"><span class="fa">&#xf021;</span>重新扫描</span>
+      <span class="hbtn ghost"><span class="fa">&#xf54e;</span>技能市场</span>
+    </div>
+    <div class="empty">
+      <div class="hero">
+        <svg viewBox="0 0 216 128">
+          <defs>
+            <radialGradient id="glow-g2" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="rgba(74,222,128,0.22)"/><stop offset="100%" stop-color="rgba(74,222,128,0)"/>
+            </radialGradient>
+            <linearGradient id="cube-top" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="rgba(74,222,128,0.34)"/><stop offset="100%" stop-color="rgba(74,222,128,0.1)"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="108" cy="72" rx="92" ry="44" fill="url(#glow-g2)" opacity="0.5"/>
+          <path d="M108 76 L70 92 L108 108 L146 92 Z" fill="#12151d" stroke="#2b3039"/>
+          <path d="M108 62 L70 78 L108 94 L146 78 Z" fill="#12151d" stroke="#333a45"/>
+          <path d="M108 46 L70 62 L108 78 L146 62 Z" fill="url(#cube-top)" stroke="#4ade80"/>
+          <path d="M84 76 L84 62 M132 76 L132 62 M108 92 L108 78" stroke="#242a33"/>
+          <circle cx="166" cy="52" r="2.5" fill="#3a4250"/>
+          <circle cx="46" cy="46" r="2" fill="#333a45"/>
+        </svg>
+      </div>
+      <div class="e-h3">还没有安装技能</div>
+      <div class="e-sub">对话里输入 / 即可调用</div>
+      <div class="acts"><span class="abtn"><span class="fa">&#xf021;</span>重新扫描</span></div>
+    </div>
+  </div>
+
+  <!-- V4 记忆管理：记忆星图 -->
+  <div class="mock">
+    <div class="mock-head">
+      <h1>记忆管理</h1><span class="count">0 条记忆</span><span class="sp"></span>
+      <span class="hbtn"><span class="fa">&#xf2b;</span>添加记忆</span>
+    </div>
+    <div class="empty">
+      <div class="hero">
+        <svg viewBox="0 0 216 128">
+          <defs>
+            <radialGradient id="glow-g3" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(74,222,128,0.45)"/><stop offset="100%" stop-color="rgba(74,222,128,0)"/>
+            </radialGradient>
+            <radialGradient id="glow-b3" cx="50%" cy="55%" r="55%">
+              <stop offset="0%" stop-color="rgba(143,179,217,0.12)"/><stop offset="100%" stop-color="rgba(143,179,217,0)"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="108" cy="66" rx="94" ry="46" fill="url(#glow-b3)"/>
+          <path d="M108 62 L60 44 M108 62 L52 84 M108 62 L156 40 M108 62 L164 84 M60 44 L52 84 M156 40 L164 84" stroke="#242a33"/>
+          <circle cx="60" cy="44" r="6" fill="#12151d" stroke="#3a4250"/>
+          <circle cx="52" cy="84" r="5" fill="#12151d" stroke="#333a45"/>
+          <circle cx="156" cy="40" r="5" fill="#12151d" stroke="#333a45"/>
+          <circle cx="164" cy="84" r="6" fill="#12151d" stroke="#3a4250"/>
+          <circle cx="108" cy="62" r="12" fill="url(#glow-g3)"/>
+          <circle cx="108" cy="62" r="6" fill="#4ade80"/>
+          <circle cx="80" cy="94" r="1.8" fill="#333a45"/>
+          <circle cx="140" cy="94" r="1.5" fill="#2b3039"/>
+        </svg>
+      </div>
+      <div class="e-h3">记忆库还是空的</div>
+      <div class="e-sub">对话里说「记一下…」就能记住</div>
+      <div class="acts"><span class="abtn"><span class="fa">&#xf2b;</span>手动添加一条</span></div>
+    </div>
+  </div>
+</div>
+
+</details>
+
+<!-- ================= V3 · 卡片行动式（折叠保留） ================= -->
+<details>
+  <summary><span class="ver-chip v3">V3</span>卡片行动式（短引导 + 三张可点卡片）</summary>
+  <div class="grid">
+
+    <div class="mock">
+      <div class="mock-head">
+        <h1>定时任务</h1><span class="count">0/0</span><span class="sp"></span>
+        <span class="hbtn"><span class="fa">&#xf2b;</span>新建任务</span>
+      </div>
+      <div class="empty">
+        <div class="v3-head">
+          <div class="e-h3">把重复的事交给时间</div>
+          <div class="e-sub">到点自动运行，结果直接回到会话里。选一张卡片开始，或点右上角「新建任务」。</div>
+        </div>
+        <div class="cards">
+          <div class="ecard"><span class="ec-go fa">&#xf061;</span><span class="ec-ico"><span class="fa">&#xf2b;</span></span><div class="ec-title">空白新建</div><div class="ec-desc">从一句描述开始，写明做什么、何时跑</div></div>
+          <div class="ecard"><span class="ec-go fa">&#xf061;</span><span class="ec-ico"><span class="fa">&#xf017;</span></span><div class="ec-title">每日汇总</div><div class="ec-desc">每天 09:00 汇总 git 提交与进展</div></div>
+          <div class="ecard"><span class="ec-go fa">&#xf061;</span><span class="ec-ico"><span class="fa">&#xf15c;</span></span><div class="ec-title">周报生成</div><div class="ec-desc">每周五 17:00 生成本周周报</div></div>
+        </div>
+        <div class="v3-foot"><div class="cta-hint">卡片点击即预填表单；cron 支持自定义表达式</div></div>
+      </div>
+    </div>
+
+    <div class="mock">
+      <div class="mock-head">
+        <h1>资料中心</h1><span class="count">0 篇文章</span><span class="sp"></span>
+        <span class="hbtn"><span class="fa">&#xf2b;</span>新建资料</span>
+      </div>
+      <div class="empty">
+        <div class="v3-head">
+          <div class="e-h3">建立你的第一个资料</div>
+          <div class="e-sub">资料是可检索、可引用的知识底座——对话里按目录导航、整篇阅读并引用。</div>
+        </div>
+        <div class="cards">
+          <div class="ecard"><span class="ec-go fa">&#xf061;</span><span class="ec-ico"><span class="fa">&#xf2b;</span></span><div class="ec-title">新建资料</div><div class="ec-desc">如「产品文档」「团队 Wiki」，从空白开始</div></div>
+          <div class="ecard"><span class="ec-go fa">&#xf061;</span><span class="ec-ico"><span class="fa">&#xf574;</span></span><div class="ec-title">上传文件</div><div class="ec-desc">md / pdf / docx / html 自动整理成文章</div></div>
+          <div class="ecard"><span class="ec-go fa">&#xf061;</span><span class="ec-ico"><span class="fa">&#xf0c1;</span></span><div class="ec-title">粘贴链接</div><div class="ec-desc">抓取网页内容，转成一篇可编辑文章</div></div>
+        </div>
+        <div class="v3-foot"><div class="future">后续版本：对话中引用资料，智能体按目录导航、整篇阅读并创建文章</div></div>
+      </div>
+    </div>
+
+    <div class="mock">
+      <div class="mock-head">
+        <h1>技能管理</h1><span class="count">0 个已安装</span><span class="sp"></span>
+        <span class="hbtn"><span class="fa">&#xf021;</span>重新扫描</span>
+        <span class="hbtn ghost"><span class="fa">&#xf54e;</span>技能市场</span>
+      </div>
+      <div class="empty">
+        <div class="v3-head">
+          <div class="e-h3">给 Agent 装上专业能力</div>
+          <div class="e-sub">技能放进目录，对话里输入 / 即可调用。三种方式开始：</div>
+        </div>
+        <div class="cards">
+          <div class="ecard"><span class="ec-go fa">&#xf061;</span><span class="ec-ico"><span class="fa">&#xf65e;</span></span><div class="ec-title">本地创建</div><div class="ec-desc"><span class="path">~/.qualia/skills/&lt;名&gt;/SKILL.md</span>，写名称、描述与指令</div></div>
+          <div class="ecard"><span class="ec-go fa">&#xf061;</span><span class="ec-ico"><span class="fa">&#xf54e;</span></span><div class="ec-title">技能市场</div><div class="ec-desc">浏览现成技能，一键安装到本地</div></div>
+          <div class="ecard"><span class="ec-go fa">&#xf061;</span><span class="ec-ico"><span class="fa">&#xf021;</span></span><div class="ec-title">重新扫描</div><div class="ec-desc">目录有手动改动时，重新加载</div></div>
+        </div>
+        <div class="v3-foot"><div class="cta-hint">对话中输入 <b style="color:var(--text-secondary)">/</b> 呼出已安装技能</div></div>
+      </div>
+    </div>
+
+    <div class="mock">
+      <div class="mock-head">
+        <h1>记忆管理</h1><span class="count">0 条记忆</span><span class="sp"></span>
+        <span class="hbtn"><span class="fa">&#xf2b;</span>添加记忆</span>
+      </div>
+      <div class="empty">
+        <div class="v3-head">
+          <div class="e-h3">让 Agent 记住你的约定</div>
+          <div class="e-sub">偏好、口径、不复述就忘的规矩——记一次，跨会话生效。</div>
+        </div>
+        <div class="cards">
+          <div class="ecard"><span class="ec-go fa">&#xf061;</span><span class="ec-ico"><span class="fa">&#xf4ad;</span></span><div class="ec-title">对话里沉淀</div><div class="ec-desc">任意对话说「记一下…」，Agent 替你记</div></div>
+          <div class="ecard"><span class="ec-go fa">&#xf061;</span><span class="ec-ico"><span class="fa">&#xf2b;</span></span><div class="ec-title">手动添加</div><div class="ec-desc">直接写一条记忆，立即生效</div></div>
+          <div class="ecard"><span class="ec-go fa">&#xf061;</span><span class="ec-ico"><span class="fa">&#xf10d;</span></span><div class="ec-title">复制示例话术</div><div class="ec-desc">拿这句话去对话里试试</div></div>
+        </div>
+        <div class="v3-foot">
+          <div class="phrase" style="margin-top:0; align-items:center;">
+            <div class="say"><span class="q fa">&#xf10d;</span><span>记一下：以后我让你写的周报，都按本周完成 / 下周计划 / 风险项三段来。</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</details>
+
+<!-- ================= V2 · 竖排引导式（折叠保留） ================= -->
+<details>
+  <summary><span class="ver-chip v2">V2</span>竖排引导式（图标砖 + 编号步骤 + 按钮）</summary>
+  <div class="grid">
+
+    <div class="mock">
+      <div class="mock-head">
+        <h1>定时任务</h1><span class="count">0/0</span><span class="sp"></span>
+        <span class="hbtn"><span class="fa">&#xf2b;</span>新建任务</span>
+      </div>
+      <div class="empty centered">
+        <div class="mark"><span class="fa">&#xf017;</span></div>
+        <div class="e-h3">还没有定时任务</div>
+        <div class="e-sub">把重复的事交给时间：到点自动运行，结果直接回到会话里。</div>
+        <div class="steps">
+          <div><span class="no">1</span>新建任务，用一句人话描述要做什么</div>
+          <div><span class="no">2</span>选执行周期：每天 / 每周 / 自定义 cron</div>
+          <div><span class="no">3</span>到点自动运行，产物回到会话</div>
+        </div>
+        <div class="cta-hint">点击右上角<b>「新建任务」</b>创建</div>
+      </div>
+    </div>
+
+    <div class="mock">
+      <div class="mock-head">
+        <h1>资料中心</h1><span class="count">0 篇文章</span><span class="sp"></span>
+        <span class="hbtn"><span class="fa">&#xf2b;</span>新建资料</span>
+      </div>
+      <div class="empty centered">
+        <div class="mark"><span class="fa">&#xf518;</span></div>
+        <div class="e-h3">建立你的第一个资料</div>
+        <div class="e-sub">资料是可检索、可引用的知识底座——文章间可互相链接，对话里按目录导航、整篇阅读。</div>
+        <div class="steps">
+          <div><span class="no">1</span>新建资料（如「产品文档」「团队 Wiki」）</div>
+          <div><span class="no">2</span>上传 md / pdf / docx / html，自动整理成可阅读的文章</div>
+          <div><span class="no">3</span>按目录浏览，全文阅读，文章间可互相链接</div>
+        </div>
+        <div class="cta-hint">点击右上角<b>「新建资料」</b>创建</div>
+        <div class="future">后续版本：对话中引用资料，智能体按目录导航、整篇阅读并创建文章</div>
+      </div>
+    </div>
+
+    <div class="mock">
+      <div class="mock-head">
+        <h1>技能管理</h1><span class="count">0 个已安装</span><span class="sp"></span>
+        <span class="hbtn"><span class="fa">&#xf021;</span>重新扫描</span>
+        <span class="hbtn ghost"><span class="fa">&#xf54e;</span>技能市场</span>
+      </div>
+      <div class="empty centered">
+        <div class="mark"><span class="fa">&#xf5fd;</span></div>
+        <div class="e-h3">还没有安装技能</div>
+        <div class="e-sub">技能是可复用的专业能力：放进技能目录，对话里输入 / 即可调用。</div>
+        <div class="steps">
+          <div><span class="no">1</span>创建目录 <span class="path">~/.qualia/skills/&lt;技能名&gt;/</span></div>
+          <div><span class="no">2</span>写 <span class="path">SKILL.md</span>：名称、描述与执行指令</div>
+          <div><span class="no">3</span>点右上角「重新扫描」加载，或去技能市场挑选</div>
+        </div>
+        <div class="acts">
+          <span class="abtn primary"><span class="fa">&#xf021;</span>重新扫描</span>
+          <span class="abtn ghost2"><span class="fa">&#xf54e;</span>浏览技能市场</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mock">
+      <div class="mock-head">
+        <h1>记忆管理</h1><span class="count">0 条记忆</span><span class="sp"></span>
+        <span class="hbtn"><span class="fa">&#xf2b;</span>添加记忆</span>
+      </div>
+      <div class="empty centered">
+        <div class="mark"><span class="fa">&#xf5dc;</span></div>
+        <div class="e-h3">记忆库还是空的</div>
+        <div class="e-sub">记忆是跨会话的长期约定：偏好、口径、不复述就忘的规矩。在任意对话里说一句，Agent 就会替你记下来。</div>
+        <div class="acts">
+          <span class="abtn primary"><span class="fa">&#xf2b;</span>手动添加第一条</span>
+          <span class="abtn copy"><span class="fa">&#xf10d;</span>复制示例话术</span>
+        </div>
+        <div class="phrase">
+          <span class="lbl">示例话术</span>
+          <div class="say"><span class="q fa">&#xf10d;</span><span>记一下：以后我让你写的周报，都按本周完成 / 下周计划 / 风险项三段来。</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</details>
+
+</body>
+</html>

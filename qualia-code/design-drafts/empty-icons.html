@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Qualia Code · 空状态插画对照板（定时任务 / 记忆管理）</title>
+<style>
+  :root {
+    --bg-app: #080a10;
+    --bg-panel: #0d0f15;
+    --bg-raise: #101218;
+    --line: #1e2229;
+    --line-2: #2b3039;
+    --text-primary: #e4e9f2;
+    --text-secondary: #8f97ae;
+    --text-muted: #4f566b;
+    --green: #4ade80;
+    --blue: #8fb3d9;
+    --sans: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); font-size: 14px; line-height: 1.7; background: #101216; color: var(--text-primary); padding: 24px; }
+  .board-note { max-width: 1240px; margin: 0 auto 18px; padding: 10px 16px; background: #171a20; border: 1px dashed #333a45; border-radius: 10px; font-size: 12.5px; color: var(--text-secondary); }
+  .board-note b { color: var(--green); font-weight: 600; }
+  .sec-label { max-width: 1240px; margin: 10px auto 14px; display: flex; align-items: center; gap: 10px; }
+  .sec-label .tag { font-family: var(--mono); font-size: 11px; color: #0d1117; background: var(--green); border-radius: 999px; padding: 2px 12px; font-weight: 700; }
+  .sec-label h2 { font-size: 14px; font-weight: 650; }
+  .sec-label .sp { flex: 1; height: 1px; background: var(--line); }
+  .grid { max-width: 1240px; margin: 0 auto 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+  .mock { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; height: 330px; position: relative; }
+  .mock .corner { position: absolute; top: 50px; right: 10px; z-index: 3; font-family: var(--mono); font-size: 9.5px; color: var(--text-muted); border: 1px solid var(--line-2); border-radius: 999px; padding: 1px 8px; background: var(--bg-raise); }
+  .mock .corner.base { color: var(--green); border-color: rgba(74,222,128,0.35); }
+  .mhead { display: flex; align-items: center; gap: 8px; padding: 10px 14px 9px; border-bottom: 1px solid var(--line); background: var(--bg-raise); }
+  .mhead h1 { font-size: 14px; font-weight: 650; letter-spacing: -0.01em; }
+  .mhead .cnt { font-family: var(--mono); font-size: 10px; color: var(--text-muted); }
+  .mhead .sp { flex: 1; }
+  .mhead .hbtn { font-size: 10.5px; font-weight: 600; background: var(--text-primary); color: var(--bg-app); border-radius: 7px; padding: 3px 10px; }
+
+  .empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 12px; background: var(--bg-app); }
+  .art { width: 168px; height: 100px; margin-bottom: 8px; }
+  .art svg { width: 100%; height: 100%; display: block; }
+  .e-h3 { font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
+  .e-sub { margin: 4px 0 0; font-size: 11px; line-height: 1.7; color: var(--text-muted); max-width: 300px; }
+  .e-btn { margin-top: 10px; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; background: var(--text-primary); color: var(--bg-app); border-radius: 8px; padding: 5px 14px; }
+  .vname { position: absolute; left: 10px; bottom: 8px; z-index: 3; font-family: var(--mono); font-size: 10px; color: var(--text-secondary); }
+  .vname b { color: var(--green-soft, #7ee787); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="board-note">
+  <b>两页空状态插画 · 多方案对照板</b> — 每页：现状基线 + 4 个新方案，全部渲染在真实空态上下文里（标题/描述/按钮不变，只换插画）。回复方式自由组合，如「定时任务用 B，记忆用 C」。
+</div>
+
+<!-- ================= 定时任务 ================= -->
+<div class="sec-label"><span class="tag">定时任务</span><h2>插画方案（现状 = 轨道时钟）</h2><span class="sp"></span></div>
+<div class="grid">
+
+  <!-- 现状：轨道时钟 -->
+  <div class="mock"><span class="corner base">现状 · 轨道时钟</span>
+    <div class="mhead"><h1>定时任务</h1><span class="cnt">0/0</span><span class="sp"></span><span class="hbtn">＋ 新建任务</span></div>
+    <div class="empty">
+      <div class="art"><svg viewBox="0 0 216 128">
+        <defs><radialGradient id="b-g" cx="50%" cy="55%" r="55%"><stop offset="0%" stop-color="rgba(143,179,217,0.14)"/><stop offset="100%" stop-color="rgba(143,179,217,0)"/></radialGradient>
+        <radialGradient id="b-gg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(74,222,128,0.5)"/><stop offset="100%" stop-color="rgba(74,222,128,0)"/></radialGradient></defs>
+        <ellipse cx="108" cy="68" rx="98" ry="46" fill="url(#b-g)"/>
+        <ellipse cx="108" cy="66" rx="78" ry="40" fill="none" stroke="#2b3039" stroke-dasharray="2 6"/>
+        <ellipse cx="108" cy="66" rx="52" ry="27" fill="none" stroke="#242a33"/>
+        <circle cx="100" cy="66" r="27" fill="#10141a" stroke="#3a4250" stroke-width="1.4"/>
+        <polyline points="100,50 100,66 111,72" fill="none" stroke="#8fb3d9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="100" cy="66" r="2" fill="#8fb3d9"/>
+        <circle cx="172" cy="34" r="9" fill="url(#b-gg)"/>
+        <circle cx="172" cy="34" r="4" fill="#4ade80"/>
+      </svg></div>
+      <div class="e-h3">还没有定时任务</div>
+      <div class="e-sub">到点自动运行，结果回到会话</div>
+      <span class="e-btn">＋ 新建任务</span>
+    </div>
+    <span class="vname"><b>现状</b> · 轨道时钟</span>
+  </div>
+
+  <!-- A 沙漏 -->
+  <div class="mock"><span class="corner">A</span>
+    <div class="mhead"><h1>定时任务</h1><span class="cnt">0/0</span><span class="sp"></span><span class="hbtn">＋ 新建任务</span></div>
+    <div class="empty">
+      <div class="art"><svg viewBox="0 0 216 128">
+        <defs><radialGradient id="a-g" cx="50%" cy="55%" r="55%"><stop offset="0%" stop-color="rgba(143,179,217,0.12)"/><stop offset="100%" stop-color="rgba(143,179,217,0)"/></radialGradient></defs>
+        <ellipse cx="108" cy="72" rx="90" ry="42" fill="url(#a-g)"/>
+        <rect x="76" y="28" width="64" height="6" rx="3" fill="#333a45"/>
+        <rect x="76" y="94" width="64" height="6" rx="3" fill="#333a45"/>
+        <path d="M82 34 H134 L112 61 V67 L134 94 H82 L104 67 V61 Z" fill="rgba(255,255,255,0.03)" stroke="#3a4250" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M96 46 H120 L108 59 Z" fill="#4ade80" opacity="0.7"/>
+        <circle cx="108" cy="72" r="1.7" fill="#4ade80"/>
+        <circle cx="108" cy="79" r="1.4" fill="#4ade80" opacity="0.65"/>
+        <path d="M95 92 Q108 79 121 92 Z" fill="#4ade80" opacity="0.75"/>
+      </svg></div>
+      <div class="e-h3">还没有定时任务</div>
+      <div class="e-sub">到点自动运行，结果回到会话</div>
+      <span class="e-btn">＋ 新建任务</span>
+    </div>
+    <span class="vname"><b>A</b> · 沙漏</span>
+  </div>
+
+  <!-- B 日历 -->
+  <div class="mock"><span class="corner">B</span>
+    <div class="mhead"><h1>定时任务</h1><span class="cnt">0/0</span><span class="sp"></span><span class="hbtn">＋ 新建任务</span></div>
+    <div class="empty">
+      <div class="art"><svg viewBox="0 0 216 128">
+        <defs><radialGradient id="c-g" cx="50%" cy="55%" r="55%"><stop offset="0%" stop-color="rgba(143,179,217,0.12)"/><stop offset="100%" stop-color="rgba(143,179,217,0)"/></radialGradient></defs>
+        <ellipse cx="108" cy="70" rx="90" ry="42" fill="url(#c-g)"/>
+        <rect x="70" y="36" width="76" height="60" rx="10" fill="rgba(255,255,255,0.03)" stroke="#3a4250" stroke-width="1.6"/>
+        <line x1="70" y1="54" x2="146" y2="54" stroke="#2b3039"/>
+        <line x1="87" y1="28" x2="87" y2="43" stroke="#3a4250" stroke-width="4" stroke-linecap="round"/>
+        <line x1="129" y1="28" x2="129" y2="43" stroke="#3a4250" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="90" cy="66" r="2.5" fill="#4f566b"/>
+        <circle cx="108" cy="66" r="2.5" fill="#4f566b"/>
+        <circle cx="90" cy="80" r="2.5" fill="#4f566b"/>
+        <rect x="120" y="72" width="20" height="15" rx="4" fill="rgba(74,222,128,0.14)" stroke="rgba(74,222,128,0.4)"/>
+        <circle cx="130" cy="79" r="3" fill="#4ade80"/>
+      </svg></div>
+      <div class="e-h3">还没有定时任务</div>
+      <div class="e-sub">到点自动运行，结果回到会话</div>
+      <span class="e-btn">＋ 新建任务</span>
+    </div>
+    <span class="vname"><b>B</b> · 日历标记</span>
+  </div>
+
+  <!-- C 钟摆 -->
+  <div class="mock"><span class="corner">C</span>
+    <div class="mhead"><h1>定时任务</h1><span class="cnt">0/0</span><span class="sp"></span><span class="hbtn">＋ 新建任务</span></div>
+    <div class="empty">
+      <div class="art"><svg viewBox="0 0 216 128">
+        <defs><radialGradient id="d-g" cx="50%" cy="55%" r="55%"><stop offset="0%" stop-color="rgba(143,179,217,0.12)"/><stop offset="100%" stop-color="rgba(143,179,217,0)"/></radialGradient>
+        <radialGradient id="d-gg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(74,222,128,0.45)"/><stop offset="100%" stop-color="rgba(74,222,128,0)"/></radialGradient></defs>
+        <ellipse cx="108" cy="98" rx="76" ry="24" fill="url(#d-g)"/>
+        <path d="M86 100 L96 40 H120 L130 100 Z" fill="rgba(255,255,255,0.03)" stroke="#3a4250" stroke-width="1.6" stroke-linejoin="round"/>
+        <rect x="82" y="100" width="52" height="6" rx="3" fill="#333a45"/>
+        <path d="M82 46 A 44 44 0 0 1 134 46" fill="none" stroke="#2b3039" stroke-dasharray="2 5"/>
+        <line x1="108" y1="88" x2="88" y2="48" stroke="#8fb3d9" stroke-width="2"/>
+        <circle cx="108" cy="88" r="3" fill="#3a4250"/>
+        <circle cx="88" cy="48" r="7" fill="url(#d-gg)"/>
+        <circle cx="88" cy="48" r="3.5" fill="#4ade80"/>
+      </svg></div>
+      <div class="e-h3">还没有定时任务</div>
+      <div class="e-sub">到点自动运行，结果回到会话</div>
+      <span class="e-btn">＋ 新建任务</span>
+    </div>
+    <span class="vname"><b>C</b> · 钟摆</span>
+  </div>
+
+  <!-- D 时间线 -->
+  <div class="mock"><span class="corner">D</span>
+    <div class="mhead"><h1>定时任务</h1><span class="cnt">0/0</span><span class="sp"></span><span class="hbtn">＋ 新建任务</span></div>
+    <div class="empty">
+      <div class="art"><svg viewBox="0 0 216 128">
+        <defs><radialGradient id="e-gg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(74,222,128,0.45)"/><stop offset="100%" stop-color="rgba(74,222,128,0)"/></radialGradient></defs>
+        <line x1="52" y1="66" x2="164" y2="66" stroke="#2b3039" stroke-dasharray="2 6"/>
+        <circle cx="66" cy="66" r="5" fill="#12151d" stroke="#3a4250"/>
+        <circle cx="98" cy="66" r="5" fill="#12151d" stroke="#3a4250"/>
+        <circle cx="130" cy="66" r="6" fill="#12151d" stroke="#4ade80"/>
+        <circle cx="130" cy="66" r="10" fill="url(#e-gg)"/>
+        <circle cx="130" cy="66" r="3" fill="#4ade80"/>
+        <line x1="152" y1="66" x2="152" y2="46" stroke="#8fb3d9" stroke-width="1.6"/>
+        <path d="M152 46 L166 51 L152 56 Z" fill="#8fb3d9"/>
+        <line x1="66" y1="58" x2="66" y2="74" stroke="#333a45"/>
+        <line x1="98" y1="58" x2="98" y2="74" stroke="#333a45"/>
+      </svg></div>
+      <div class="e-h3">还没有定时任务</div>
+      <div class="e-sub">到点自动运行，结果回到会话</div>
+      <span class="e-btn">＋ 新建任务</span>
+    </div>
+    <span class="vname"><b>D</b> · 时间线</span>
+  </div>
+</div>
+
+<!-- ================= 记忆管理 ================= -->
+<div class="sec-label"><span class="tag">记忆管理</span><h2>插画方案（现状 = 记忆星图）</h2><span class="sp"></span></div>
+<div class="grid">
+
+  <!-- 现状：星图 -->
+  <div class="mock"><span class="corner base">现状 · 记忆星图</span>
+    <div class="mhead"><h1>记忆管理</h1><span class="cnt">0 条记忆</span><span class="sp"></span><span class="hbtn">＋ 添加记忆</span></div>
+    <div class="empty">
+      <div class="art"><svg viewBox="0 0 216 128">
+        <defs><radialGradient id="m-b" cx="50%" cy="55%" r="55%"><stop offset="0%" stop-color="rgba(143,179,217,0.12)"/><stop offset="100%" stop-color="rgba(143,179,217,0)"/></radialGradient>
+        <radialGradient id="m-g" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(74,222,128,0.45)"/><stop offset="100%" stop-color="rgba(74,222,128,0)"/></radialGradient></defs>
+        <ellipse cx="108" cy="66" rx="94" ry="46" fill="url(#m-b)"/>
+        <path d="M108 62 L60 44 M108 62 L52 84 M108 62 L156 40 M108 62 L164 84 M60 44 L52 84 M156 40 L164 84" stroke="#242a33"/>
+        <circle cx="60" cy="44" r="6" fill="#12151d" stroke="#3a4250"/>
+        <circle cx="52" cy="84" r="5" fill="#12151d" stroke="#333a45"/>
+        <circle cx="156" cy="40" r="5" fill="#12151d" stroke="#333a45"/>
+        <circle cx="164" cy="84" r="6" fill="#12151d" stroke="#3a4250"/>
+        <circle cx="108" cy="62" r="12" fill="url(#m-g)"/>
+        <circle cx="108" cy="62" r="6" fill="#4ade80"/>
+      </svg></div>
+      <div class="e-h3">记忆库还是空的</div>
+      <div class="e-sub">对话里说「记一下…」就能记住</div>
+      <span class="e-btn">＋ 手动添加一条</span>
+    </div>
+    <span class="vname"><b>现状</b> · 记忆星图</span>
+  </div>
+
+  <!-- A 大脑电路 -->
+  <div class="mock"><span class="corner">A</span>
+    <div class="mhead"><h1>记忆管理</h1><span class="cnt">0 条记忆</span><span class="sp"></span><span class="hbtn">＋ 添加记忆</span></div>
+    <div class="empty">
+      <div class="art"><svg viewBox="0 0 216 128">
+        <defs><radialGradient id="ma-g" cx="50%" cy="55%" r="55%"><stop offset="0%" stop-color="rgba(143,179,217,0.12)"/><stop offset="100%" stop-color="rgba(143,179,217,0)"/></radialGradient></defs>
+        <ellipse cx="108" cy="70" rx="90" ry="42" fill="url(#ma-g)"/>
+        <path d="M108 32 c-6-8-20-8-26 0 -8-4-18 2-18 12 0 5 2 9 6 12 -3 3-4 7-3 11 2 9 10 14 19 13 h22 c9 1 17-5 19-13 1-4 0-8-3-11 4-3 6-7 6-12 0-10-10-16-18-12 -4-6-16-6-22 0z" fill="rgba(255,255,255,0.03)" stroke="#3a4250" stroke-width="1.6" stroke-linejoin="round"/>
+        <polyline points="94,52 94,64 106,64" fill="none" stroke="#4ade80" stroke-width="1.6"/>
+        <circle cx="106" cy="64" r="2.4" fill="#4ade80"/>
+        <polyline points="126,54 126,70 116,70" fill="none" stroke="#3a4250" stroke-width="1.6"/>
+        <circle cx="116" cy="70" r="2.2" fill="#8fb3d9"/>
+        <polyline points="106,86 106,78 118,78" fill="none" stroke="#3a4250" stroke-width="1.6"/>
+        <circle cx="118" cy="78" r="2.2" fill="#8fb3d9"/>
+      </svg></div>
+      <div class="e-h3">记忆库还是空的</div>
+      <div class="e-sub">对话里说「记一下…」就能记住</div>
+      <span class="e-btn">＋ 手动添加一条</span>
+    </div>
+    <span class="vname"><b>A</b> · 大脑电路</span>
+  </div>
+
+  <!-- B 便签卡堆 -->
+  <div class="mock"><span class="corner">B</span>
+    <div class="mhead"><h1>记忆管理</h1><span class="cnt">0 条记忆</span><span class="sp"></span><span class="hbtn">＋ 添加记忆</span></div>
+    <div class="empty">
+      <div class="art"><svg viewBox="0 0 216 128">
+        <defs><radialGradient id="mb-g" cx="50%" cy="55%" r="55%"><stop offset="0%" stop-color="rgba(74,222,128,0.1)"/><stop offset="100%" stop-color="rgba(74,222,128,0)"/></radialGradient></defs>
+        <ellipse cx="108" cy="74" rx="90" ry="40" fill="url(#mb-g)"/>
+        <rect x="90" y="34" width="58" height="42" rx="8" fill="#12151d" stroke="#2b3039" transform="rotate(-6 119 55)"/>
+        <rect x="82" y="44" width="62" height="46" rx="8" fill="rgba(255,255,255,0.03)" stroke="#3a4250" stroke-width="1.6"/>
+        <rect x="94" y="56" width="22" height="4" rx="2" fill="#4ade80"/>
+        <line x1="94" y1="68" x2="128" y2="68" stroke="#2b3039" stroke-width="2" stroke-linecap="round"/>
+        <line x1="94" y1="75" x2="122" y2="75" stroke="#242a33" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="134" cy="82" r="3.5" fill="#4ade80"/>
+      </svg></div>
+      <div class="e-h3">记忆库还是空的</div>
+      <div class="e-sub">对话里说「记一下…」就能记住</div>
+      <span class="e-btn">＋ 手动添加一条</span>
+    </div>
+    <span class="vname"><b>B</b> · 便签卡堆</span>
+  </div>
+
+  <!-- C 灯泡 -->
+  <div class="mock"><span class="corner">C</span>
+    <div class="mhead"><h1>记忆管理</h1><span class="cnt">0 条记忆</span><span class="sp"></span><span class="hbtn">＋ 添加记忆</span></div>
+    <div class="empty">
+      <div class="art"><svg viewBox="0 0 216 128">
+        <defs><radialGradient id="mc-g" cx="50%" cy="42%" r="45%"><stop offset="0%" stop-color="rgba(74,222,128,0.3)"/><stop offset="100%" stop-color="rgba(74,222,128,0)"/></radialGradient>
+        <radialGradient id="mc-bg" cx="50%" cy="55%" r="55%"><stop offset="0%" stop-color="rgba(143,179,217,0.1)"/><stop offset="100%" stop-color="rgba(143,179,217,0)"/></radialGradient></defs>
+        <ellipse cx="108" cy="82" rx="88" ry="36" fill="url(#mc-bg)"/>
+        <circle cx="108" cy="52" r="20" fill="url(#mc-g)"/>
+        <path d="M108 32 a20 20 0 0 1 20 20 c0 8-4 12-8 17 -3 4-4 7-4 11 h-16 c0-4-1-7-4-11 -4-5-8-9-8-17 a20 20 0 0 1 20-20z" fill="rgba(255,255,255,0.03)" stroke="#3a4250" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M101 58 l3.5 6 3.5-6 3.5 6 3.5-6" fill="none" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="100" y="84" width="16" height="9" rx="3" fill="#12151d" stroke="#2b3039"/>
+        <line x1="103" y1="97" x2="113" y2="97" stroke="#3a4250" stroke-width="2" stroke-linecap="round"/>
+        <line x1="74" y1="42" x2="66" y2="36" stroke="#333a45" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="142" y1="42" x2="150" y2="36" stroke="#333a45" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="70" y1="58" x2="60" y2="58" stroke="#2b3039" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="146" y1="58" x2="156" y2="58" stroke="#2b3039" stroke-width="1.6" stroke-linecap="round"/>
+      </svg></div>
+      <div class="e-h3">记忆库还是空的</div>
+      <div class="e-sub">对话里说「记一下…」就能记住</div>
+      <span class="e-btn">＋ 手动添加一条</span>
+    </div>
+    <span class="vname"><b>C</b> · 灯泡</span>
+  </div>
+
+  <!-- D 蜂巢 -->
+  <div class="mock"><span class="corner">D</span>
+    <div class="mhead"><h1>记忆管理</h1><span class="cnt">0 条记忆</span><span class="sp"></span><span class="hbtn">＋ 添加记忆</span></div>
+    <div class="empty">
+      <div class="art"><svg viewBox="0 0 216 128">
+        <defs><radialGradient id="md-g" cx="50%" cy="45%" r="50%"><stop offset="0%" stop-color="rgba(74,222,128,0.3)"/><stop offset="100%" stop-color="rgba(74,222,128,0)"/></radialGradient>
+        <radialGradient id="md-bg" cx="50%" cy="55%" r="55%"><stop offset="0%" stop-color="rgba(143,179,217,0.1)"/><stop offset="100%" stop-color="rgba(143,179,217,0)"/></radialGradient></defs>
+        <ellipse cx="108" cy="70" rx="90" ry="40" fill="url(#md-bg)"/>
+        <path d="M108 32 L130 44 L130 68 L108 80 L86 68 L86 44 Z" fill="rgba(255,255,255,0.02)" stroke="#3a4250" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M84 68 L106 80 L106 104 L84 116 L62 104 L62 80 Z" fill="rgba(255,255,255,0.02)" stroke="#2b3039" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M132 68 L154 80 L154 104 L132 116 L110 104 L110 80 Z" fill="rgba(74,222,128,0.1)" stroke="#4ade80" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="132" cy="92" r="3" fill="#4ade80"/>
+      </svg></div>
+      <div class="e-h3">记忆库还是空的</div>
+      <div class="e-sub">对话里说「记一下…」就能记住</div>
+      <span class="e-btn">＋ 手动添加一条</span>
+    </div>
+    <span class="vname"><b>D</b> · 蜂巢</span>
+  </div>
+</div>
+
+</body>
+</html>

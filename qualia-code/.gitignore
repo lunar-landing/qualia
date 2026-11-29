@@ -1,0 +1,34 @@
+HELP.md
+target/
+.flattened-pom.xml
+dependency-reduced-pom.xml
+
+### 前端构建 ###
+node_modules/
+dist/
+# frontend-maven-plugin 解到模块目录的 node/npm
+node/
+.eslintcache
+
+### IDE ###
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+.settings
+.project
+.classpath
+
+### 系统 ###
+.DS_Store
+Thumbs.db
+
+### 运行期 ###
+logs/
+.qualia/
+
+### 本地临时 ###
+.tmp-shots/
+
+.qualia-*.log

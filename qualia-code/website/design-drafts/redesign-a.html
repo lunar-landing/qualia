@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Qualia Code 官网 · 终端主义变体对照板</title>
+<style>
+  /* ============ 对照板框架 ============ */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    background: #1a1c22; color: #e4e9f2; font-size: 15px; line-height: 1.7;
+  }
+  .board-bar {
+    position: sticky; top: 0; z-index: 99;
+    display: flex; align-items: center; gap: 18px;
+    padding: 14px 28px; background: rgba(12,14,19,.92); border-bottom: 1px solid rgba(255,255,255,.1);
+  }
+  .board-bar b { font-size: 14px; }
+  .board-bar a {
+    font-size: 13px; color: #8f97ae; text-decoration: none;
+    padding: 4px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12);
+  }
+  .board-bar a:hover { color: #fff; }
+  .board-note { padding: 18px 28px; font-size: 13px; color: #8f97ae; }
+  .dir { padding: 34px 28px 56px; }
+  .dir-meta { max-width: 1080px; margin: 0 auto 16px; }
+  .dir-meta h2 { font-size: 17px; letter-spacing: .02em; }
+  .dir-meta h2 span { font-family: ui-monospace, Consolas, monospace; color: #7ee787; margin-right: 10px; }
+  .dir-meta p { font-size: 13px; color: #8f97ae; margin-top: 4px; }
+  .dir-meta .kw { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .dir-meta .kw i {
+    font-style: normal; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px;
+    color: #b7c1cd; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 999px; padding: 2px 10px;
+  }
+  .shell-frame { max-width: 1080px; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.14); }
+
+  /* ==================================================
+     V1 · 磷光全绿 PHOSPHOR
+     ================================================== */
+  .p { position: relative; background: #030503; color: #3f9c68; font-family: ui-monospace, Consolas, 'Cascadia Mono', monospace; overflow: hidden; }
+  .p::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 5;
+    background: repeating-linear-gradient(0deg, rgba(74, 222, 128, .03) 0 1px, transparent 1px 3px);
+  }
+  .p .p-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 15px 34px; border-bottom: 1px solid #0f2417; font-size: 13px; position: relative; z-index: 2;
+  }
+  .p .p-logo { color: #86efac; }
+  .p .p-logo::before { content: '$ '; color: #1d5c38; }
+  .p .p-links { display: flex; gap: 24px; font-size: 13px; }
+  .p .p-links b { color: #86efac; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #1d5c38; }
+  .p .p-links span { color: #2e6d47; }
+  .p .p-cta { color: #04130a; background: #4ade80; padding: 6px 18px; font-weight: 700; }
+  .p .p-hero { padding: 70px 34px 58px; border-bottom: 1px solid #0f2417; position: relative; z-index: 2; }
+  .p .p-corner { position: relative; }
+  .p .p-corner::before, .p .p-corner::after { color: #1d5c38; position: absolute; font-size: 13px; }
+  .p .p-corner::before { content: '+'; top: -8px; left: -12px; }
+  .p .p-corner::after { content: '+'; top: -8px; right: -12px; }
+  .p .p-tag { font-size: 12.5px; color: #2e6d47; letter-spacing: .14em; }
+  .p .p-tag b { color: #4ade80; font-weight: 400; }
+  .p h1 {
+    margin-top: 20px; font-size: 46px; line-height: 1.28; color: #b7f7cd; font-weight: 700;
+    letter-spacing: .01em; text-shadow: 0 0 22px rgba(74, 222, 128, .3), 0 0 60px rgba(74, 222, 128, .12);
+  }
+  .p h1 em { font-style: normal; color: #4ade80; }
+  .p h1 .cur { display: inline-block; width: .52em; height: 1.02em; background: #4ade80; vertical-align: -0.14em; margin-left: 8px; box-shadow: 0 0 16px rgba(74,222,128,.6); animation: p-blink 1.1s steps(2) infinite; }
+  @keyframes p-blink { 50% { opacity: 0; } }
+  .p .p-sub { margin-top: 20px; max-width: 480px; font-size: 14px; color: #4f9c6e; font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+  .p .p-actions { display: flex; gap: 14px; margin-top: 32px; font-size: 13.5px; }
+  .p .p-btn1 { color: #04130a; background: #4ade80; padding: 12px 24px; font-weight: 700; box-shadow: 0 0 26px rgba(74, 222, 128, .3); }
+  .p .p-btn2 { color: #86efac; border: 1px solid #1d5c38; padding: 12px 24px; }
+  .p .p-meta { margin-top: 28px; font-size: 12px; color: #2e6d47; }
+  .p .p-meta b { color: #4ade80; font-weight: 400; }
+  .p .p-feats { padding: 46px 34px 50px; position: relative; z-index: 2; }
+  .p .p-feats-title { font-size: 13px; color: #4ade80; letter-spacing: .16em; margin-bottom: 22px; }
+  .p .p-head, .p .p-row {
+    display: grid; grid-template-columns: 64px 240px 1fr 110px; gap: 18px;
+    padding: 13px 8px; font-size: 13px; align-items: baseline;
+  }
+  .p .p-head { color: #1d5c38; font-size: 11.5px; letter-spacing: .12em; border-bottom: 1px solid #142e1e; }
+  .p .p-row { border-bottom: 1px dashed #12271a; }
+  .p .p-row .no { color: #1d5c38; }
+  .p .p-row .nm { color: #b7f7cd; }
+  .p .p-row .ds { color: #4f9c6e; font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 13.5px; }
+  .p .p-row .st { color: #4ade80; font-size: 11.5px; letter-spacing: .1em; }
+  .p .p-foot { display: flex; justify-content: space-between; padding: 16px 34px; border-top: 1px solid #0f2417; font-size: 12px; color: #1d5c38; position: relative; z-index: 2; }
+
+  /* ==================================================
+     V2 · 琥珀终端 AMBER
+     ================================================== */
+  .m { background: #0a0602; color: #9c7a4a; font-family: ui-monospace, Consolas, 'Cascadia Mono', monospace; }
+  .m .m-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 15px 34px; border-bottom: 1px solid #2a1d0c; font-size: 13px;
+  }
+  .m .m-logo { color: #f5b87e; }
+  .m .m-logo::before { content: '~/', color: #7a5a2e; }
+  .m .m-links { display: flex; gap: 24px; font-size: 13px; color: #7a5a2e; }
+  .m .m-links b { color: #f5b87e; font-weight: 400; }
+  .m .m-cta { color: #140a02; background: #f5b87e; padding: 6px 18px; font-weight: 700; }
+  .m .m-hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 44px; padding: 66px 34px 58px; border-bottom: 1px dashed #2a1d0c; }
+  .m .m-tag { font-size: 12.5px; color: #a8762e; letter-spacing: .12em; }
+  .m .m-tag b { color: #f5b87e; font-weight: 400; }
+  .m h1 { margin-top: 20px; font-size: 44px; line-height: 1.28; color: #ffd9a8; font-weight: 700; text-shadow: 0 0 24px rgba(245, 184, 126, .22); }
+  .m h1 em { font-style: normal; color: #f5b87e; }
+  .m h1 .cur { display: inline-block; width: .5em; height: 1em; background: #f5b87e; vertical-align: -0.12em; margin-left: 7px; animation: m-blink 1.2s steps(2) infinite; }
+  @keyframes m-blink { 50% { opacity: 0; } }
+  .m .m-sub { margin-top: 18px; max-width: 460px; font-size: 14px; color: #a3814f; font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+  .m .m-actions { display: flex; gap: 14px; margin-top: 30px; font-size: 13.5px; }
+  .m .m-btn1 { color: #140a02; background: #f5b87e; padding: 12px 24px; font-weight: 700; box-shadow: 0 0 24px rgba(245, 184, 126, .22); }
+  .m .m-btn2 { color: #ffd9a8; border: 1px solid #57431f; padding: 12px 24px; }
+  .m .m-meta { margin-top: 26px; font-size: 12px; color: #7a5a2e; }
+  .m .m-meta b { color: #4ade80; font-weight: 400; }
+  .m .m-term { border: 1px solid #3a2a10; background: #0d0803; font-size: 12.5px; line-height: 2; }
+  .m .m-term-head { padding: 8px 14px; border-bottom: 1px solid #2a1d0c; color: #7a5a2e; }
+  .m .m-term-body { padding: 16px 18px 20px; }
+  .m .m-term-body .ln { white-space: pre; }
+  .m .m-term-body .p2 { color: #f5b87e; }
+  .m .m-term-body .dim { color: #8a6a38; }
+  .m .m-term-body .hi { color: #ffd9a8; }
+  .m .m-term-body .ok { color: #4ade80; }
+  .m .m-feats { padding: 44px 34px 48px; }
+  .m .m-feats-title { font-size: 13px; color: #f5b87e; letter-spacing: .14em; margin-bottom: 20px; }
+  .m .m-row {
+    display: grid; grid-template-columns: 64px 240px 1fr auto; gap: 18px; align-items: baseline;
+    padding: 15px 8px; border-top: 1px solid #20160a; font-size: 13px;
+  }
+  .m .m-row:last-child { border-bottom: 1px solid #20160a; }
+  .m .m-row .no { color: #7a5a2e; }
+  .m .m-row .nm { color: #ffd9a8; }
+  .m .m-row .ds { color: #a3814f; font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 13.5px; }
+  .m .m-row .st { color: #4ade80; font-size: 11.5px; letter-spacing: .1em; }
+  .m .m-foot { display: flex; justify-content: space-between; padding: 16px 34px; border-top: 1px solid #2a1d0c; font-size: 12px; color: #7a5a2e; }
+
+  /* ==================================================
+     V3 · 蓝图网格 BLUEPRINT
+     ================================================== */
+  .g { position: relative; background: #0a0f16; color: #8fa3b8; font-family: ui-monospace, Consolas, 'Cascadia Mono', monospace; overflow: hidden; }
+  .g::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(rgba(140, 170, 200, .045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(140, 170, 200, .045) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+  .g .g-nav {
+    position: relative; display: flex; align-items: center; justify-content: space-between;
+    padding: 15px 36px; border-bottom: 1px solid #1a2531; font-size: 13px;
+  }
+  .g .g-logo { color: #d7e4f0; letter-spacing: .04em; }
+  .g .g-logo i { font-style: normal; color: #4ade80; }
+  .g .g-links { display: flex; gap: 24px; font-size: 12.5px; color: #55677a; }
+  .g .g-links b { color: #9fb4c9; font-weight: 400; }
+  .g .g-cta { color: #06130a; background: #4ade80; padding: 6px 18px; font-weight: 700; }
+  .g .g-hero { position: relative; padding: 64px 36px 56px; border-bottom: 1px solid #1a2531; }
+  .g .g-cross { position: absolute; color: #2e4257; font-size: 12px; }
+  .g .g-x1 { top: 12px; left: 14px; } .g .g-x2 { top: 12px; right: 14px; }
+  .g .g-x3 { bottom: 10px; left: 14px; } .g .g-x4 { bottom: 10px; right: 14px; }
+  .g .g-coord { position: absolute; font-size: 10.5px; color: #33506b; letter-spacing: .08em; }
+  .g .g-c1 { top: 12px; left: 50%; }
+  .g .g-tag { font-size: 12.5px; color: #4ade80; letter-spacing: .18em; }
+  .g .g-tag span { color: #33506b; }
+  .g h1 { margin-top: 20px; font-size: 44px; line-height: 1.3; color: #e8f1fa; font-weight: 700; letter-spacing: .01em; }
+  .g h1 em { font-style: normal; color: #4ade80; }
+  .g .g-sub { margin-top: 18px; max-width: 470px; font-size: 14px; color: #7d93a8; font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+  .g .g-actions { display: flex; gap: 14px; margin-top: 30px; font-size: 13.5px; }
+  .g .g-btn1 { color: #06130a; background: #4ade80; padding: 12px 24px; font-weight: 700; }
+  .g .g-btn2 { color: #c3d3e2; border: 1px solid #2e4257; padding: 12px 24px; }
+  .g .g-shot-wrap { position: relative; margin-top: 52px; padding-top: 26px; }
+  .g .g-dim {
+    position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 12px;
+    font-size: 10.5px; color: #33506b; letter-spacing: .1em;
+  }
+  .g .g-dim::before, .g .g-dim::after { content: ''; flex: 1; height: 1px; background: #223444; }
+  .g .g-shot { border: 1px solid #2e4257; background: #0c121b; padding: 8px; }
+  .g .g-shot img { width: 100%; display: block; }
+  .g .g-feats { position: relative; padding: 46px 36px 50px; }
+  .g .g-feats-title { font-size: 12.5px; color: #4ade80; letter-spacing: .2em; margin-bottom: 22px; }
+  .g .g-feats-title span { color: #33506b; }
+  .g .g-row {
+    display: grid; grid-template-columns: 90px 250px 1fr auto; gap: 18px; align-items: baseline;
+    padding: 15px 8px; border-top: 1px solid #16222d; font-size: 13px;
+  }
+  .g .g-row:last-child { border-bottom: 1px solid #16222d; }
+  .g .g-row .no { color: #4ade80; font-size: 12px; }
+  .g .g-row .no span { color: #33506b; }
+  .g .g-row .nm { color: #dce9f5; }
+  .g .g-row .ds { color: #7d93a8; font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 13.5px; }
+  .g .g-row .st { color: #55677a; font-size: 11px; letter-spacing: .12em; }
+  .g .g-foot { position: relative; display: flex; justify-content: space-between; padding: 16px 36px; border-top: 1px solid #1a2531; font-size: 12px; color: #33506b; }
+
+  /* ==================================================
+     V4 · TMUX 分屏 MULTIPLEXER
+     ================================================== */
+  .t { background: #06080d; color: #9fb0a6; font-family: ui-monospace, Consolas, 'Cascadia Mono', monospace; display: flex; flex-direction: column; min-height: 640px; }
+  .t .t-top {
+    display: flex; align-items: center; gap: 0; background: #12351f;
+    color: #b7f7cd; font-size: 12.5px;
+  }
+  .t .t-top .sess { background: #4ade80; color: #04130a; font-weight: 700; padding: 6px 14px; }
+  .t .t-top .win { padding: 6px 14px; color: #6fae86; border-right: 1px solid #0d2415; }
+  .t .t-top .win.on { background: #0a1d10; color: #b7f7cd; }
+  .t .t-top .host { margin-left: auto; padding: 6px 14px; color: #6fae86; }
+  .t .t-body { flex: 1; display: flex; gap: 4px; padding: 4px; }
+  .t .t-pane { border: 1px solid #18251c; position: relative; background: #080a0e; }
+  .t .t-pane .pt {
+    position: absolute; top: -1px; left: -1px; z-index: 2;
+    background: #18251c; color: #6fae86; font-size: 11px; padding: 2px 10px;
+  }
+  .t .t-pane .pc { padding: 40px 30px 28px; height: 100%; display: flex; flex-direction: column; }
+  .t .t-main { flex: 1.35; }
+  .t .t-side { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .t .t-tag { font-size: 12px; color: #2e6d47; letter-spacing: .12em; }
+  .t .t-tag b { color: #4ade80; font-weight: 400; }
+  .t h1 { margin-top: 16px; font-size: 34px; line-height: 1.3; color: #d9f5e3; font-weight: 700; }
+  .t h1 em { font-style: normal; color: #4ade80; }
+  .t .t-sub { margin-top: 14px; font-size: 13.5px; color: #5d7263; font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; max-width: 420px; }
+  .t .t-actions { display: flex; gap: 12px; margin-top: auto; padding-top: 24px; font-size: 12.5px; }
+  .t .t-btn1 { color: #04130a; background: #4ade80; padding: 10px 20px; font-weight: 700; }
+  .t .t-btn2 { color: #9fb0a6; border: 1px solid #233129; padding: 10px 20px; }
+  .t .t-term { flex: none; }
+  .t .t-term .pc { padding: 38px 22px 20px; font-size: 12px; line-height: 1.95; }
+  .t .t-term .ln { white-space: pre; }
+  .t .t-term .p2 { color: #4ade80; }
+  .t .t-term .dim { color: #55665c; }
+  .t .t-term .hi { color: #d9f5e3; }
+  .t .t-shot { flex: 1; }
+  .t .t-shot .pc { padding: 38px 12px 12px; }
+  .t .t-shot img { width: 100%; display: block; }
+  .t .t-feats { position: relative; margin: 0 4px 4px; }
+  .t .t-feats .pc { padding: 40px 30px 24px; }
+  .t .t-frow {
+    display: grid; grid-template-columns: 210px 1fr auto; gap: 18px; align-items: baseline;
+    padding: 11px 4px; border-top: 1px dashed #14201a; font-size: 12.5px;
+  }
+  .t .t-frow:first-of-type { border-top: none; }
+  .t .t-frow .nm { color: #d9f5e3; }
+  .t .t-frow .ds { color: #5d7263; font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 13px; }
+  .t .t-frow .st { color: #4ade80; font-size: 11px; letter-spacing: .1em; }
+  .t .t-status {
+    display: flex; align-items: center; background: #12351f; color: #b7f7cd; font-size: 12px;
+  }
+  .t .t-status .s1 { background: #4ade80; color: #04130a; font-weight: 700; padding: 6px 14px; }
+  .t .t-status .s2 { padding: 6px 14px; color: #6fae86; }
+  .t .t-status .s3 { margin-left: auto; padding: 6px 14px; color: #b7f7cd; }
+
+  @media (max-width: 900px) {
+    .m .m-hero, .t .t-body { grid-template-columns: 1fr; flex-direction: column; }
+    .p .p-head { display: none; }
+    .p .p-head, .p .p-row, .m .m-row, .g .g-row { grid-template-columns: 56px 1fr auto; }
+    .p .p-row .ds, .m .m-row .ds, .g .g-row .ds { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="board-bar">
+  <b>终端主义 · 变体对照板</b>
+  <a href="#v1">V1 · 磷光全绿</a>
+  <a href="#v2">V2 · 琥珀终端</a>
+  <a href="#v3">V3 · 蓝图网格</a>
+  <a href="#v4">V4 · tmux 分屏</a>
+</div>
+<div class="board-note">
+  全部基于你选定的方向 A（终端主义）展开，同一套内容、四种表达强度。回复「V1 / V2 / V3 / V4」选定；也可混装（例：「V4 的分屏结构 + V1 的磷光配色」），落地 1:1 还原到 Vue。
+</div>
+
+<!-- ================= V1 磷光全绿 ================= -->
+<section class="dir" id="v1">
+  <div class="dir-meta">
+    <h2><span>V1</span>磷光全绿 PHOSPHOR</h2>
+    <p>把方向 A 推到极限：整站只有绿与黑，扫描线氛围、文字辉光、热键下划线导航（nano 风格）、表头+行式数据表。沉浸感最强，像一台真的机器；代价是长文阅读对比度偏低，需用米绿提亮正文。</p>
+    <div class="kw"><i>单色磷光</i><i>扫描线</i><i>文字辉光</i><i>热键导航</i><i>数据表</i></div>
+  </div>
+  <div class="shell-frame">
+    <div class="p">
+      <div class="p-nav">
+        <span class="p-logo">qualia-code --serve :9090</span>
+        <div class="p-links">
+          <span>[</span><b>f</b><span>eatures&nbsp;]</span>
+          <span>[</span><b>f</b><span>orms&nbsp;]</span>
+          <span>[</span><b>p</b><span>review&nbsp;]</span>
+          <span>[</span><b>q</b><span>uickstart&nbsp;]</span>
+        </div>
+        <span class="p-cta">GET STARTED</span>
+      </div>
+      <div class="p-hero">
+        <div class="p-corner">
+          <div class="p-tag"><b>[OPEN-SOURCE]</b> LOCAL-FIRST · v0.2.0 · MIT</div>
+          <h1>AI CODING AGENT<br />ON <em>YOUR</em> MACHINE<span class="cur"></span></h1>
+          <p class="p-sub">用自然语言描述需求，它拆解任务、调用工具、审查变更。整个工作流在本地完成——没有云端账号，没有数据上传。</p>
+          <div class="p-actions"><span class="p-btn1">下载桌面版 →</span><span class="p-btn2">$ quickstart</span></div>
+          <div class="p-meta">[<b>OK</b>] CLI&nbsp;&nbsp;[<b>OK</b>] WEB&nbsp;&nbsp;[<b>OK</b>] DESKTOP&nbsp;&nbsp;[<b>OK</b>] JDK17&nbsp;&nbsp;[<b>OK</b>] MIT</div>
+        </div>
+      </div>
+      <div class="p-feats">
+        <div class="p-feats-title">## FEATURES ──────────────────────────</div>
+        <div class="p-head"><span>ID</span><span>MODULE</span><span>DESCRIPTION</span><span>STATUS</span></div>
+        <div class="p-row"><span class="no">F-01</span><span class="nm">对话式 Agent 工作流</span><span class="ds">自然语言自动拆解为工具调用，执行步骤可展开卡片，全程可追溯</span><span class="st">TRACEABLE</span></div>
+        <div class="p-row"><span class="no">F-02</span><span class="nm">沙箱工作区</span><span class="ds">文件树、Diff 审查与一键还原，内置浏览器即时预览</span><span class="st">REVIEWABLE</span></div>
+        <div class="p-row"><span class="no">F-03</span><span class="nm">长期协作伙伴</span><span class="ds">资料中心 / 技能市场 / cron 定时任务，越用越懂你</span><span class="st">PERSISTENT</span></div>
+        <div class="p-row"><span class="no">F-04</span><span class="nm">多形态一体</span><span class="ds">一份构建产出 CLI / Web / 桌面，配置与会话全在本地</span><span class="st">UNIFIED</span></div>
+      </div>
+      <div class="p-foot"><span>© 2026 qualia-code · MIT</span><span>UPTIME 100% · LOCAL · NO UPLOAD</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= V2 琥珀终端 ================= -->
+<section class="dir" id="v2">
+  <div class="dir-meta">
+    <h2><span>V2</span>琥珀终端 AMBER</h2>
+    <p>经典琥珀单色显像管的配色（P3 磷光），绿色只保留给「通过/OK」状态章。暖色调在深色系里辨识度高，长时间阅读更舒服；气质从「冷峻机器」变成「老派工作站」。</p>
+    <div class="kw"><i>琥珀单色</i><i>暖黑底</i><i>绿色仅作状态</i><i>复古工作站</i></div>
+  </div>
+  <div class="shell-frame">
+    <div class="m">
+      <div class="m-nav">
+        <span class="m-logo">qualia-code</span>
+        <div class="m-links"><b>features</b><b>forms</b><b>preview</b><b>quickstart</b><b>local-first</b></div>
+        <span class="m-cta">GET STARTED</span>
+      </div>
+      <div class="m-hero">
+        <div>
+          <div class="m-tag"><b>[OPEN-SOURCE]</b> LOCAL-FIRST · v0.2.0 · MIT</div>
+          <h1>AI CODING AGENT.<br />ZERO <em>CLOUD</em>.<span class="cur"></span></h1>
+          <p class="m-sub">用自然语言描述需求，它拆解任务、调用工具、审查变更。整个工作流在本地完成——没有云端账号，没有数据上传。</p>
+          <div class="m-actions"><span class="m-btn1">下载桌面版 →</span><span class="m-btn2">$ quickstart</span></div>
+          <div class="m-meta">[<b>OK</b>] CLI&nbsp;&nbsp;[<b>OK</b>] WEB&nbsp;&nbsp;[<b>OK</b>] DESKTOP&nbsp;&nbsp;[<b>OK</b>] JDK17&nbsp;&nbsp;[<b>OK</b>] MIT</div>
+        </div>
+        <div class="m-term">
+          <div class="m-term-head">qualia --cli · session</div>
+          <div class="m-term-body">
+            <div class="ln"><span class="p2">❯</span> <span class="hi">给 README 加一个安装小节，然后跑 lint</span></div>
+            <div class="ln dim">├ PLAN · 3 steps</div>
+            <div class="ln dim">├ read README.md</div>
+            <div class="ln dim">├ edit README.md <span class="p2">+3 -0</span></div>
+            <div class="ln dim">└ npm run lint</div>
+            <div class="ln"><span class="ok">✔</span> <span class="ok">PASS · 0 problems</span></div>
+            <div class="ln dim">waiting for your review…</div>
+          </div>
+        </div>
+      </div>
+      <div class="m-feats">
+        <div class="m-feats-title">## FEATURES</div>
+        <div class="m-row"><span class="no">[01]</span><span class="nm">对话式 Agent 工作流</span><span class="ds">自然语言自动拆解为工具调用，步骤可展开、全程可追溯</span><span class="st">TRACEABLE</span></div>
+        <div class="m-row"><span class="no">[02]</span><span class="nm">沙箱工作区</span><span class="ds">文件树、Diff 审查与一键还原，内置浏览器即时预览</span><span class="st">REVIEWABLE</span></div>
+        <div class="m-row"><span class="no">[03]</span><span class="nm">长期协作伙伴</span><span class="ds">资料中心 / 技能市场 / cron 定时任务，越用越懂你</span><span class="st">PERSISTENT</span></div>
+        <div class="m-row"><span class="no">[04]</span><span class="nm">多形态一体</span><span class="ds">一份构建产出 CLI / Web / 桌面，配置与会话全在本地</span><span class="st">UNIFIED</span></div>
+      </div>
+      <div class="m-foot"><span>© 2026 qualia-code · MIT</span><span>LOCAL · NO UPLOAD</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= V3 蓝图网格 ================= -->
+<section class="dir" id="v3">
+  <div class="dir-meta">
+    <h2><span>V3</span>蓝图网格 BLUEPRINT</h2>
+    <p>终端 + 工程制图的混合：细网格底、四角十字标记、坐标标注、尺寸线包住截图、功能变成 F-01 编号的规格表。比纯终端更「精密工程」，适合强调架构与可信度；氛围更冷静、绿色用量最少。</p>
+    <div class="kw"><i>工程网格底</i><i>十字/坐标标注</i><i>尺寸线截图框</i><i>规格表</i></div>
+  </div>
+  <div class="shell-frame">
+    <div class="g">
+      <div class="g-nav">
+        <span class="g-logo">QUALIA<i>-CODE</i></span>
+        <div class="g-links"><b>FEATURES</b><b>FORMS</b><b>PREVIEW</b><b>QUICKSTART</b></div>
+        <span class="g-cta">GET STARTED</span>
+      </div>
+      <div class="g-hero">
+        <span class="g-cross g-x1">+</span><span class="g-cross g-x2">+</span>
+        <span class="g-cross g-x3">+</span><span class="g-cross g-x4">+</span>
+        <span class="g-coord g-c1">X:0720 Y:0040 · SHEET 01/03</span>
+        <div class="g-tag">OPEN-SOURCE <span>/</span> LOCAL-FIRST <span>/</span> REV 0.2.0 <span>/</span> MIT</div>
+        <h1>AI CODING AGENT<br />ON <em>YOUR</em> MACHINE.</h1>
+        <p class="g-sub">用自然语言描述需求，它拆解任务、调用工具、审查变更。整个工作流在本地完成——没有云端账号，没有数据上传。</p>
+        <div class="g-actions"><span class="g-btn1">下载桌面版 →</span><span class="g-btn2">$ quickstart</span></div>
+        <div class="g-shot-wrap">
+          <div class="g-dim"><span>← 1080 PX · SANDBOX WORKSPACE VIEWPORT →</span></div>
+          <div class="g-shot"><img src="/screenshots/workspace-dark.png" alt="沙箱工作区截图" /></div>
+        </div>
+      </div>
+      <div class="g-feats">
+        <div class="g-feats-title">SPEC SHEET <span>/</span> FEATURES</div>
+        <div class="g-row"><span class="no">F-01 <span>·</span></span><span class="nm">对话式 Agent 工作流</span><span class="ds">自然语言自动拆解为工具调用，步骤可展开、全程可追溯</span><span class="st">TRACEABLE</span></div>
+        <div class="g-row"><span class="no">F-02 <span>·</span></span><span class="nm">沙箱工作区</span><span class="ds">文件树、Diff 审查与一键还原，内置浏览器即时预览</span><span class="st">REVIEWABLE</span></div>
+        <div class="g-row"><span class="no">F-03 <span>·</span></span><span class="nm">长期协作伙伴</span><span class="ds">资料中心 / 技能市场 / cron 定时任务，越用越懂你</span><span class="st">PERSISTENT</span></div>
+        <div class="g-row"><span class="no">F-04 <span>·</span></span><span class="nm">多形态一体</span><span class="ds">一份构建产出 CLI / Web / 桌面，配置与会话全在本地</span><span class="st">UNIFIED</span></div>
+      </div>
+      <div class="g-foot"><span>© 2026 QUALIA-CODE · MIT</span><span>LOCAL · NO UPLOAD</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= V4 tmux 分屏 ================= -->
+<section class="dir" id="v4">
+  <div class="dir-meta">
+    <h2><span>V4</span>tmux 分屏 MULTIPLEXER</h2>
+    <p>整站排布成一个 tmux 会话：顶部会话栏 + 窗口标签即导航、内容区是带标题的分屏面板（hero / 终端 / 截图 / 功能）、底部绿色状态栏。结构感最强，命令行用户一眼认出；视觉密度高，小屏需折叠分屏。</p>
+    <div class="kw"><i>会话栏+窗口标签</i><i>分屏面板</i><i>面板标题角标</i><i>底部状态栏</i></div>
+  </div>
+  <div class="shell-frame">
+    <div class="t">
+      <div class="t-top">
+        <span class="sess">qualia-site</span>
+        <span class="win on">0:home</span>
+        <span class="win">1:features</span>
+        <span class="win">2:preview</span>
+        <span class="win">3:quickstart</span>
+        <span class="host">qualia@localhost</span>
+      </div>
+      <div class="t-body">
+        <div class="t-pane t-main">
+          <span class="pt">0:hero</span>
+          <div class="pc">
+            <div class="t-tag"><b>[OPEN-SOURCE]</b> v0.2.0 · MIT</div>
+            <h1>AI coding agent,<br />on <em>your</em> machine.</h1>
+            <p class="t-sub">用自然语言描述需求，它拆解任务、调用工具、审查变更。整个工作流在本地完成——没有云端账号，没有数据上传。</p>
+            <div class="t-actions"><span class="t-btn1">下载桌面版 →</span><span class="t-btn2">$ quickstart</span></div>
+          </div>
+        </div>
+        <div class="t-side">
+          <div class="t-pane t-term">
+            <span class="pt">1:agent</span>
+            <div class="pc">
+              <div class="ln"><span class="p2">❯</span> <span class="hi">给 README 加安装小节，跑 lint</span></div>
+              <div class="ln dim">├ PLAN · 3 steps</div>
+              <div class="ln dim">├ edit README.md <span class="p2">+3 -0</span></div>
+              <div class="ln dim">└ npm run lint</div>
+              <div class="ln dim">✔ PASS · waiting review…</div>
+            </div>
+          </div>
+          <div class="t-pane t-shot">
+            <span class="pt">2:workspace</span>
+            <div class="pc"><img src="/screenshots/workspace-dark.png" alt="沙箱工作区截图" /></div>
+          </div>
+        </div>
+      </div>
+      <div class="t-pane t-feats">
+        <span class="pt">3:features</span>
+        <div class="pc">
+          <div class="t-frow"><span class="nm">[01] 对话式 Agent 工作流</span><span class="ds">自然语言自动拆解为工具调用，步骤可展开、全程可追溯</span><span class="st">TRACEABLE</span></div>
+          <div class="t-frow"><span class="nm">[02] 沙箱工作区</span><span class="ds">文件树、Diff 审查与一键还原，内置浏览器即时预览</span><span class="st">REVIEWABLE</span></div>
+          <div class="t-frow"><span class="nm">[03] 长期协作伙伴</span><span class="ds">资料中心 / 技能市场 / cron 定时任务，越用越懂你</span><span class="st">PERSISTENT</span></div>
+          <div class="t-frow"><span class="nm">[04] 多形态一体</span><span class="ds">一份构建产出 CLI / Web / 桌面，配置与会话全在本地</span><span class="st">UNIFIED</span></div>
+        </div>
+      </div>
+      <div class="t-status">
+        <span class="s1">qualia</span>
+        <span class="s2">0:home · LOCAL-FIRST · v0.2.0</span>
+        <span class="s3">本地 · NO UPLOAD · 17:20</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

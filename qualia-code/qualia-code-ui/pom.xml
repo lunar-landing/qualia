@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>cn.lunarlanding</groupId>
+        <artifactId>qualia-code-project</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>qualia-code-ui</artifactId>
+
+    <name>qualia-code-ui</name>
+    <description>Qualia Code 前端（Vue 3 + Vite）- 构建产物以 static/ 目录打进 jar，由后端 classpath 直接提供</description>
+
+    <build>
+        <!-- vite 产物 dist/ 作为资源映射进 jar 的 static/：Spring Boot 按 classpath:/static/ 提供首页与资产，
+             桌面版 shade 后同样落在 uber-jar 根部的 static/ 下 -->
+        <resources>
+            <resource>
+                <directory>dist</directory>
+                <targetPath>static</targetPath>
+            </resource>
+        </resources>
+
+        <plugins>
+            <plugin>
+                <groupId>com.github.eirslett</groupId>
+                <artifactId>frontend-maven-plugin</artifactId>
+                <version>1.12.1</version>
+                <configuration>
+                    <nodeVersion>${node.version}</nodeVersion>
+                    <nodeDownloadRoot>${node.download.root}</nodeDownloadRoot>
+                </configuration>
+                <executions>
+                    <!-- node 解到本模块目录的 node/（已 gitignore），不碰本机全局环境 -->
+                    <execution>
+                        <id>install node and npm</id>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
+                        <phase>generate-resources</phase>
+                    </execution>
+                    <execution>
+                        <id>npm install</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>generate-resources</phase>
+                        <configuration>
+                            <arguments>install --no-fund --no-audit</arguments>
+                        </configuration>
+                    </execution>
+                    <!-- npm run build 内含 vue-tsc 类型检查，前端类型错误会直接中断 Maven 构建 -->
+                    <execution>
+                        <id>npm build</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>generate-resources</phase>
+                        <configuration>
+                            <arguments>run build</arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>资料中心 · 空态重设计原型</title>
+<style>
+/* ===== 模块 token（与 src/styles/index.css 的 --mat-* 一致） ===== */
+:root {
+  --mat-card: #14161c;
+  --mat-surface-2: #101218;
+  --mat-wash: #1a1d24;
+  --mat-wash-2: #21252c;
+  --mat-line: #1e2229;
+  --mat-line-2: #2b3039;
+  --mat-ink: #e6ebf2;
+  --mat-ink-2: #b7c1cd;
+  --mat-mut: #8b94a3;
+  --mat-faint: #5b6572;
+  --mat-accent: #8fb3d9;
+  --mat-accent-wash: rgba(143, 179, 217, 0.10);
+  --mat-stage: #080b11;
+  --mat-hair: rgba(230, 237, 242, 0.06);
+  --border-color: rgba(255, 255, 255, 0.05);
+  --bg-app: #080a10;
+  --error: #d07a7a;
+  --success: #7fb392;
+  --t-md: #8595a8;
+  --t-pdf: #c99088;
+  --t-word: #9ab6d6;
+  --t-html: #cfa37c;
+}
+body.light {
+  --mat-card: #ffffff;
+  --mat-surface-2: #f7f9fb;
+  --mat-wash: #f2f5f8;
+  --mat-wash-2: #e9eef3;
+  --mat-line: #e6ebf0;
+  --mat-line-2: #d5dde5;
+  --mat-ink: #1c2128;
+  --mat-ink-2: #3c4551;
+  --mat-mut: #6b7480;
+  --mat-faint: #98a1ac;
+  --mat-accent: #3d5a80;
+  --mat-accent-wash: rgba(61, 90, 128, 0.07);
+  --mat-stage: #eef1f5;
+  --mat-hair: rgba(28, 33, 40, 0.07);
+  --border-color: #e6ebf0;
+  --bg-app: #ffffff;
+  --error: #b05050;
+  --success: #4a7c59;
+  --t-md: #7d8da0;
+  --t-pdf: #c0857c;
+  --t-word: #8aa6c8;
+  --t-html: #c79a72;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  background: var(--bg-app);
+  color: var(--mat-ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+.mono { font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; }
+svg { display: block; }
+
+/* ===== 页面舞台（复刻列表页框架） ===== */
+.stage {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 30px 0;
+  background: var(--mat-stage);
+}
+.head { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 22px; flex-shrink: 0; }
+.head h2 { font-size: 24px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; }
+.head-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+/* 按钮（复刻 .btn） */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 30px; padding: 0 13px;
+  border: none; border-radius: 9px;
+  font-size: 12.5px; font-family: inherit; font-weight: 500;
+  cursor: pointer; white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.btn svg { width: 11px; height: 11px; fill: var(--mat-mut); }
+.btn.ghost { background: transparent; color: var(--mat-ink-2); }
+.btn.ghost:hover { background: var(--mat-wash); color: var(--mat-ink); }
+.btn.solid { background: var(--mat-ink); color: var(--mat-card); font-weight: 600; }
+.btn.solid svg { fill: var(--mat-card); opacity: 0.82; }
+.btn.solid:hover { opacity: 0.92; }
+
+/* 搜索框（复刻 .kb-search，空库下保留但降注意力） */
+.search {
+  display: flex; align-items: center; gap: 8px;
+  height: 30px; padding: 0 11px;
+  border: 1px solid var(--mat-line-2); border-radius: 9px;
+  background: var(--mat-surface-2);
+  color: var(--mat-faint); font-size: 12px; width: 200px;
+}
+.search svg { width: 10px; height: 10px; fill: var(--mat-faint); }
+.search span { opacity: 0.85; }
+
+/* ===== 空态主区（新概念：左样卡 + 右行动轨） ===== */
+.empty-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding-bottom: 40px; }
+.hero {
+  display: grid;
+  grid-template-columns: 308px 1fr;
+  gap: 44px;
+  align-items: center;
+  max-width: 860px;
+  width: 100%;
+}
+
+/* —— 左：样卡（建库后的形态预告） —— */
+.specimen { display: flex; flex-direction: column; gap: 10px; }
+.spec-tag {
+  display: flex; align-items: center; gap: 8px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px; letter-spacing: 0.14em; color: var(--mat-faint);
+}
+.spec-tag::after { content: ''; flex: 1; height: 1px; background: var(--mat-hair); }
+.ghost-card {
+  position: relative;
+  border: 1px dashed var(--mat-line-2);
+  border-radius: 14px;
+  background: var(--mat-card);
+  padding: 18px 18px 0;
+  animation: breathe 6s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { border-color: var(--mat-line-2); }
+  50% { border-color: color-mix(in srgb, var(--mat-accent) 38%, var(--mat-line-2)); }
+}
+.gc-hd { display: flex; align-items: flex-start; gap: 11px; }
+.gc-sq {
+  width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+  background: var(--mat-wash); color: var(--mat-ink-2);
+  display: flex; align-items: center; justify-content: center;
+}
+.gc-sq svg { width: 14px; height: 14px; fill: currentColor; }
+.gc-name { flex: 1; display: flex; flex-direction: column; gap: 7px; margin-top: 4px; }
+.bar { height: 10px; border-radius: 5px; background: var(--mat-wash-2); }
+.bar.n1 { width: 62%; }
+.gc-ds { margin: 12px 0 16px; display: flex; flex-direction: column; gap: 7px; }
+.bar.n2 { width: 92%; }
+.bar.n3 { width: 55%; }
+.gc-ft {
+  display: flex; align-items: center; gap: 8px;
+  padding: 11px 0 12px; border-top: 1px solid var(--mat-line);
+  font-size: 11.5px; color: var(--mat-faint);
+}
+.gc-ft .d { width: 14px; height: 8px; border-radius: 4px; background: var(--mat-wash-2); }
+.gc-ft .sep { width: 3px; height: 3px; border-radius: 50%; background: var(--mat-line-2); }
+.gc-ft .go { margin-left: auto; }
+.gc-ft .go svg { width: 11px; height: 11px; fill: var(--mat-faint); }
+/* 卡内悬浮的「上传后」格式小签，预告整理能力 */
+.gc-fmt {
+  position: absolute; right: 14px; top: 52px;
+  display: flex; gap: 5px;
+}
+.fmt {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9px; letter-spacing: 0.04em;
+  padding: 2px 6px; border-radius: 5px;
+  border: 1px solid var(--mat-line);
+  background: var(--mat-surface-2);
+}
+
+/* —— 右：行动轨 —— */
+.rail { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.rail-eyebrow {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px; letter-spacing: 0.18em;
+  color: var(--mat-accent); margin-bottom: 12px;
+}
+.rail h3 { font-size: 19px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.35; margin-bottom: 6px; }
+.rail .sub { font-size: 12.5px; color: var(--mat-mut); line-height: 1.7; margin-bottom: 22px; }
+
+.steps { display: flex; flex-direction: column; margin-bottom: 24px; }
+.step { display: flex; gap: 13px; position: relative; padding-bottom: 16px; }
+.step:last-child { padding-bottom: 0; }
+.step::before {
+  content: ''; position: absolute; left: 13px; top: 28px; bottom: 2px;
+  width: 1px; background: var(--mat-hair);
+}
+.step:last-child::before { display: none; }
+.step-no {
+  width: 27px; height: 27px; border-radius: 8px; flex-shrink: 0;
+  border: 1px solid var(--mat-line-2);
+  background: var(--mat-surface-2);
+  color: var(--mat-mut);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  display: flex; align-items: center; justify-content: center;
+}
+.step-main { padding-top: 4px; min-width: 0; }
+.step-t { font-size: 12.5px; font-weight: 600; color: var(--mat-ink); line-height: 1.4; }
+.step-d { font-size: 11.5px; color: var(--mat-mut); line-height: 1.65; margin-top: 2px; }
+.step-d .mono { font-size: 10.5px; color: var(--mat-faint); }
+
+/* CTA 行：内联主按钮 + 示例 chips（点击直接预填弹窗） */
+.cta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.cta-row .btn.solid { height: 32px; padding: 0 16px; }
+.chip {
+  height: 28px; padding: 0 12px;
+  display: inline-flex; align-items: center;
+  border: 1px solid var(--mat-line-2); border-radius: 999px;
+  background: transparent;
+  color: var(--mat-ink-2); font-size: 11.5px; font-family: inherit;
+  cursor: pointer; white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.chip:hover { background: var(--mat-accent-wash); border-color: var(--mat-accent); color: var(--mat-ink); }
+.chip-label { font-size: 10.5px; color: var(--mat-faint); margin-right: 2px; }
+
+/* 格式行：类型色仅作数据表达（复用 --mat-t-* 降饱和 token） */
+.fmt-row { display: flex; align-items: center; gap: 7px; margin-bottom: 12px; }
+.fmt-row .flabel { font-size: 11px; color: var(--mat-faint); margin-right: 3px; }
+.fmt-row .fmt { cursor: default; }
+.fmt-row .fmt b { font-weight: 600; }
+.fmt.md b { color: var(--t-md); }
+.fmt.pdf b { color: var(--t-pdf); }
+.fmt.word b { color: var(--t-word); }
+.fmt.html b { color: var(--t-html); }
+
+.rail .future { display: flex; align-items: center; gap: 8px; font-size: 10.5px; color: var(--mat-faint); }
+.rail .future .tag {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9px; letter-spacing: 0.1em;
+  padding: 2px 7px; border-radius: 5px;
+  color: var(--mat-warn, #d8b26a);
+  border: 1px solid color-mix(in srgb, var(--mat-warn, #d8b26a) 30%, transparent);
+  opacity: 0.9;
+}
+
+/* ===== 建库后的演示网格（复刻 .kb-grid / .lib） ===== */
+.demo-bar { display: none; align-items: center; gap: 10px; margin-bottom: 14px; }
+.demo-bar .ok { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--success); }
+.demo-bar .ok svg { width: 12px; height: 12px; fill: var(--success); }
+.demo-bar .btn { height: 26px; padding: 0 10px; font-size: 11.5px; }
+.kb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(258px, 1fr)); gap: 14px; }
+.lib {
+  display: flex; flex-direction: column;
+  padding: 18px 18px 0;
+  border: 1px solid var(--border-color); border-radius: 14px;
+  background: var(--mat-card);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.lib:hover { border-color: color-mix(in srgb, var(--mat-mut) 55%, var(--border-color)); box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+.lib-hd { display: flex; align-items: flex-start; gap: 11px; }
+.lib .sq {
+  width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+  background: var(--mat-wash); color: var(--mat-ink-2);
+  display: flex; align-items: center; justify-content: center;
+}
+.lib .sq svg { width: 14px; height: 14px; fill: currentColor; }
+.lib .nm { flex: 1; margin-top: 2px; font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; }
+.lib .ds { margin: 8px 0 16px; min-height: 20px; font-size: 12.5px; line-height: 1.65; color: var(--mat-mut); }
+.lib .ds.none { color: var(--mat-faint); }
+.lib .ft {
+  margin-top: auto; display: flex; align-items: center; gap: 8px;
+  padding: 11px 0 12px; border-top: 1px solid var(--mat-line);
+  font-size: 11.5px; color: var(--mat-faint);
+}
+.lib .ft .num { font-family: 'JetBrains Mono', ui-monospace, monospace; color: var(--mat-ink-2); font-weight: 500; }
+.lib .ft .sep { width: 3px; height: 3px; border-radius: 50%; background: var(--mat-line-2); }
+.lib .ft .go { margin-left: auto; }
+.lib .ft .go svg { width: 11px; height: 11px; fill: var(--mat-faint); }
+
+/* ===== 新建弹窗（复刻 .dlg 全局样式） ===== */
+.dlg-mask {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex; align-items: center; justify-content: center;
+}
+.dlg {
+  width: 380px; padding: 20px;
+  border: 1px solid var(--mat-line); border-radius: 14px;
+  background: var(--mat-card);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.4), 0 14px 34px rgba(0,0,0,0.45);
+}
+.dlg-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; }
+.dlg-label { display: block; font-size: 11px; color: var(--mat-mut); margin: 0 0 6px 1px; }
+.dlg-input {
+  width: 100%; height: 32px; padding: 0 11px; margin-bottom: 12px;
+  border: 1px solid var(--mat-line-2); border-radius: 9px;
+  background: var(--mat-surface-2);
+  color: var(--mat-ink); font-size: 12.5px; font-family: inherit; outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.dlg-input:focus { border-color: var(--mat-accent); box-shadow: 0 0 0 3px var(--mat-accent-wash); }
+.dlg-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+/* ===== toast（复刻 .materials-toast） ===== */
+.toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 200;
+  display: flex; align-items: flex-start; gap: 9px;
+  max-width: 420px; padding: 11px 16px;
+  border: 1px solid var(--border-color); border-radius: 14px;
+  background: var(--bg-app);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.4), 0 14px 34px rgba(0,0,0,0.45);
+  font-size: 12px;
+  opacity: 0; transform: translateY(8px); pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.toast.show { opacity: 1; transform: none; }
+.toast svg { width: 13px; height: 13px; fill: var(--success); margin-top: 1px; }
+.toast .t1 { color: var(--mat-ink); font-weight: 600; }
+.toast .t2 { margin-top: 3px; color: var(--mat-mut); font-size: 11px; }
+
+/* ===== 主题切换（原型专用，非落地项） ===== */
+.theme-toggle {
+  position: fixed; left: 16px; bottom: 16px; z-index: 300;
+  height: 26px; padding: 0 10px;
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--mat-line-2); border-radius: 999px;
+  background: var(--mat-surface-2);
+  color: var(--mat-mut); font-size: 10.5px; font-family: inherit;
+  cursor: pointer;
+}
+.theme-toggle:hover { color: var(--mat-ink); }
+
+/* 窄窗口降级：样卡上移成横排 */
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; gap: 28px; }
+  .specimen { max-width: 340px; }
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="head">
+    <h2>资料中心</h2>
+    <div class="head-tools">
+      <label class="search">
+        <svg viewBox="0 0 512 512"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg>
+        <span>搜索库名或描述</span>
+      </label>
+      <button class="btn ghost">
+        <svg viewBox="0 0 448 512"><path d="M88 42.6l-70.6 70.6c-6.8 6.8-8.9 16.9-5.5 25.6C15.3 147.5 23.5 153 32 153h96c8.5 0 16.7-5.5 20.1-14.2 3.4-8.7 1.2-18.8-5.5-25.6L72 42.6C66.5 37.1 60.2 32 56 32s-12.5 5.1-16 10.6zM56 192c-13.3 0-24 10.7-24 24v168c0 13.3 10.7 24 24 24s24-10.7 24-24V216c0-13.3-10.7-24-24-24zM360 469.4l70.6-70.6c6.8-6.8 8.9-16.9 5.5-25.6-3.4-8.7-11.7-14.2-20.1-14.2h-96c-8.5 0-16.7 5.5-20.1 14.2-3.4 8.7-1.2 18.8 5.5 25.6l70.6 70.6c3.5 5.5 9.8 10.6 16 10.6s12.5-5.1 16-10.6zM392 320c13.3 0 24-10.7 24-24V128c0-13.3-10.7-24-24-24s-24 10.7-24 24v168c0 13.3 10.7 24 24 24z" transform="scale(0.85) translate(40,40)"/></svg>
+        最近更新
+      </button>
+      <button class="btn solid" id="btnCreate">
+        <svg viewBox="0 0 448 512"><path d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192v144c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z"/></svg>
+        新建资料
+      </button>
+    </div>
+  </header>
+
+  <!-- 建库后的演示区（默认隐藏） -->
+  <div class="demo-bar" id="demoBar">
+    <span class="ok">
+      <svg viewBox="0 0 512 512"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"/></svg>
+      演示库已创建
+    </span>
+    <button class="btn ghost" id="btnReset">重置演示</button>
+  </div>
+  <div class="kb-grid" id="kbGrid" hidden>
+    <div class="lib">
+      <div class="lib-hd">
+        <span class="sq"><svg viewBox="0 0 576 512"><path d="M96 24c0-13.3 10.7-24 24-24h24v16c0 8.8 7.2 16 16 16s16-7.2 16-16V0h96v16c0 8.8 7.2 16 16 16s16-7.2 16-16V0h24c13.3 0 24 10.7 24 24v64h24c26.5 0 48 21.5 48 48v244c0 26.5-21.5 48-48 48H120c-26.5 0-48-21.5-48-48V136c0-26.5 21.5-48 48-48H96V24zM96 128c-8.8 0-16 7.2-16 16v228c0 8.8 7.2 16 16 16h16V168c0-8.8-7.2-16-16-16zm400 244V168c0-8.8-7.2-16-16-16s-16 7.2-16 16v204h16c8.8 0 16-7.2 16-16zM256 96c-4.4 0-8 3.6-8 8v16c0 4.4 3.6 8 8 8h64c4.4 0 8-3.6 8-8v-16c0-4.4-3.6-8-8-8h-64z"/></svg></span>
+        <span class="nm" id="demoName">产品文档</span>
+      </div>
+      <div class="ds" id="demoDesc">面向研发与售前的产品功能说明与 FAQ。</div>
+      <div class="ft">
+        <span class="num">0</span> 篇
+        <span class="sep"></span>
+        <span class="num">0</span> 字
+        <span class="sep"></span>
+        <span>刚刚</span>
+        <span class="go"><svg viewBox="0 0 448 512"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></svg></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 空态主区 -->
+  <div class="empty-wrap" id="emptyWrap">
+    <div class="hero">
+      <!-- 左：样卡 -->
+      <div class="specimen">
+        <div class="spec-tag">PREVIEW · 建库后的形态</div>
+        <div class="ghost-card">
+          <div class="gc-hd">
+            <span class="gc-sq"><svg viewBox="0 0 576 512"><path d="M96 24c0-13.3 10.7-24 24-24h24v16c0 8.8 7.2 16 16 16s16-7.2 16-16V0h96v16c0 8.8 7.2 16 16 16s16-7.2 16-16V0h24c13.3 0 24 10.7 24 24v64h24c26.5 0 48 21.5 48 48v244c0 26.5-21.5 48-48 48H120c-26.5 0-48-21.5-48-48V136c0-26.5 21.5-48 48-48H96V24zM96 128c-8.8 0-16 7.2-16 16v228c0 8.8 7.2 16 16 16h16V168c0-8.8-7.2-16-16-16zm400 244V168c0-8.8-7.2-16-16-16s-16 7.2-16 16v204h16c8.8 0 16-7.2 16-16z"/></svg></span>
+            <div class="gc-name"><div class="bar n1"></div></div>
+          </div>
+          <div class="gc-fmt">
+            <span class="fmt md"><b>MD</b></span>
+            <span class="fmt pdf"><b>PDF</b></span>
+            <span class="fmt word"><b>DOCX</b></span>
+          </div>
+          <div class="gc-ds"><div class="bar n2"></div><div class="bar n3"></div></div>
+          <div class="gc-ft">
+            <span class="d"></span> 篇
+            <span class="sep"></span>
+            <span class="d"></span> 字
+            <span class="sep"></span>
+            <span class="d" style="width:26px"></span>
+            <span class="go"><svg viewBox="0 0 448 512"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></svg></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右：行动轨 -->
+      <div class="rail">
+        <div class="rail-eyebrow">MATERIALS · 资料中心</div>
+        <h3>建立你的第一个资料</h3>
+        <div class="sub">资料按「库」组织：上传文件自动整理成可阅读的文章，会话中可引用。</div>
+
+        <div class="steps">
+          <div class="step">
+            <span class="step-no">01</span>
+            <div class="step-main">
+              <div class="step-t">新建一个库</div>
+              <div class="step-d">起个名字，如「产品文档」「团队 Wiki」，可加一句描述</div>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-no">02</span>
+            <div class="step-main">
+              <div class="step-t">把文件丢进去</div>
+              <div class="step-d">自动解析目录结构，整理成可阅读的整篇文章</div>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-no">03</span>
+            <div class="step-main">
+              <div class="step-t">按目录阅读与互链</div>
+              <div class="step-d">文章间可互相引用，像站点一样浏览</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <button class="btn solid" id="btnCreate2">
+            <svg viewBox="0 0 448 512"><path d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192v144c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z"/></svg>
+            新建资料
+          </button>
+          <span class="chip-label">或从示例开始</span>
+          <button class="chip" data-name="产品文档" data-desc="面向研发与售前的产品功能说明与 FAQ。">产品文档</button>
+          <button class="chip" data-name="团队 Wiki" data-desc="流程规范、会议纪要与决策记录。">团队 Wiki</button>
+          <button class="chip" data-name="API 手册" data-desc="接口定义、错误码与接入示例。">API 手册</button>
+        </div>
+
+        <div class="fmt-row">
+          <span class="flabel">支持导入</span>
+          <span class="fmt md"><b>MD</b></span>
+          <span class="fmt pdf"><b>PDF</b></span>
+          <span class="fmt word"><b>DOCX</b></span>
+          <span class="fmt html"><b>HTML</b></span>
+        </div>
+
+        <div class="future">
+          <span class="tag">NEXT</span>
+          对话中引用资料，智能体按目录导航、整篇阅读并创建文章
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 新建弹窗 -->
+<div class="dlg-mask" id="dlgMask" hidden>
+  <div class="dlg">
+    <div class="dlg-title">新建资料</div>
+    <label class="dlg-label">名称</label>
+    <input class="dlg-input" id="dlgName" placeholder="如：产品文档" />
+    <label class="dlg-label">描述（可选）</label>
+    <input class="dlg-input" id="dlgDesc" placeholder="一句话说明这个库放什么" />
+    <div class="dlg-acts">
+      <button class="btn ghost" id="btnCancel">取消</button>
+      <button class="btn solid" id="btnSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- toast -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 512 512"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"/></svg>
+  <div class="tt">
+    <div class="t1" id="toastT1">已创建资料库</div>
+    <div class="t2" id="toastT2">在库内上传 md / pdf / docx / html 开始整理</div>
+  </div>
+</div>
+
+<!-- 主题切换（原型专用） -->
+<button class="theme-toggle" id="btnTheme">切日间</button>
+
+<script>
+const $ = (s) => document.querySelector(s)
+const mask = $('#dlgMask'), dlgName = $('#dlgName'), dlgDesc = $('#dlgDesc')
+
+function openDlg(name, desc) {
+  dlgName.value = name || ''
+  dlgDesc.value = desc || ''
+  mask.hidden = false
+  setTimeout(() => dlgName.focus(), 30)
+}
+function closeDlg() { mask.hidden = true }
+
+$('#btnCreate').onclick = () => openDlg()
+$('#btnCreate2').onclick = () => openDlg()
+document.querySelectorAll('.chip').forEach((c) => {
+  c.onclick = () => openDlg(c.dataset.name, c.dataset.desc)
+})
+$('#btnCancel').onclick = closeDlg
+mask.addEventListener('click', (e) => { if (e.target === mask) closeDlg() })
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDlg() })
+
+let toastTimer
+function showToast(t1, t2) {
+  $('#toastT1').textContent = t1
+  $('#toastT2').textContent = t2
+  const el = $('#toast')
+  el.classList.add('show')
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3200)
+}
+
+$('#btnSave').onclick = () => {
+  const name = dlgName.value.trim()
+  if (!name) { dlgName.focus(); return }
+  closeDlg()
+  $('#demoName').textContent = name
+  const desc = dlgDesc.value.trim()
+  $('#demoDesc').textContent = desc || '暂无描述'
+  $('#demoDesc').classList.toggle('none', !desc)
+  $('#emptyWrap').hidden = true
+  $('#kbGrid').hidden = false
+  $('#demoBar').style.display = 'flex'
+  showToast('已创建资料库「' + name + '」', '在库内上传 md / pdf / docx / html 开始整理')
+}
+$('#btnReset').onclick = () => {
+  $('#kbGrid').hidden = true
+  $('#demoBar').style.display = 'none'
+  $('#emptyWrap').hidden = false
+}
+
+$('#btnTheme').onclick = () => {
+  const light = document.body.classList.toggle('light')
+  $('#btnTheme').textContent = light ? '切夜间' : '切日间'
+}
+</script>
+</body>
+</html>

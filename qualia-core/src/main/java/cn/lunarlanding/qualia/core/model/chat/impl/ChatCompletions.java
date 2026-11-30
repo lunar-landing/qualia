@@ -304,6 +304,13 @@ public class ChatCompletions implements ChatModel {
                 usage.setPromptTokens(usageJson.getInteger("prompt_tokens"));
                 usage.setCompletionTokens(usageJson.getInteger("completion_tokens"));
                 usage.setTotalTokens(usageJson.getInteger("total_tokens"));
+                // 前缀缓存命中（OpenAI/智谱/ DashScope: prompt_tokens_details.cached_tokens；DeepSeek: prompt_cache_hit_tokens）
+                var details = usageJson.getJSONObject("prompt_tokens_details");
+                if (details != null && details.getInteger("cached_tokens") != null) {
+                    usage.setCachedTokens(details.getInteger("cached_tokens"));
+                } else if (usageJson.getInteger("prompt_cache_hit_tokens") != null) {
+                    usage.setCachedTokens(usageJson.getInteger("prompt_cache_hit_tokens"));
+                }
                 response.setUsage(usage);
             }
         }

@@ -24,11 +24,17 @@ public class ContextManager {
     private Memory memory;
     private ChatModel model;
 
-    // 描述：压缩配置，控制上下文消息的保留数量
-    // keepRecentRounds:保留最近多少轮对话（每轮 = 1条用户 + 1条助手）
-    // keepRecentToolResults:工具裁剪时，保留最近多少个工具调用的结果
-    // enableToolTrimming:是否启用工具结果裁剪
-    private int keepRecentRounds = 5;
+    // 上下文配置（前缀缓存友好）
+    // maxContextTokens: 上下文 token 预算（粗估，1 中文字符 ≈ 2 token）
+    // 滞回压缩：超过高水位（70%）才把最老批次摘要化到低水位（40%），
+    // 压缩是唯一的上下文重写点且低频触发，其余时间历史只追加不改写
+    private int maxContextTokens = 60_000;
+    private static final double COMPRESS_HIGH_WATERMARK = 0.7;
+    private static final double COMPRESS_LOW_WATERMARK = 0.4;
+
+    // keepRecentRounds: 兜底硬上限（轮数）。仅当压缩连续失败导致上下文
+    // 超出 maxContextTokens 时才滑窗保底，正常情况下不应触发
+    private int keepRecentRounds = 20;
     private int keepRecentToolResults = 3;
     private boolean enableToolTrimming = false;
 
@@ -81,71 +87,84 @@ public class ContextManager {
     // ===== 摘要压缩 =====
     
     /**
-     * 压缩检查与执行
+     * 压缩检查与执行（滞回触发）
+     *
+     * <p>未压缩消息的粗估 token 超过高水位才启动，一次性把最老批次摘要化到
+     * 低水位后停止；两次压缩之间上下文只追加，前缀缓存保持命中。</p>
      */
     private void compressIfNeeded(String sessionId) {
         if (!enableSummaryCompression || memory == null || model == null) return;
-        
-        // 获取未压缩消息
+
         Set<String> summarizedIds = memory.getSummarizedMessageIds(sessionId);
         List<MemoryMessage> allMessages = memory.getSessionHistory(sessionId);
         List<MemoryMessage> unsummarized = allMessages.stream().filter(m -> !summarizedIds.contains(m.getId())).toList();
-        
-        int keepCount = keepRecentRounds * 2;           // 20 条
-        int compressCount = compressBatchSize * 2;      // 8 条
-        
-        logger.info("[ContextManager] sessionId={}, allMessages={}, summarizedIds={}, unsummarized={}, keepCount={}", sessionId, allMessages.size(), summarizedIds.size(), unsummarized.size(), keepCount);
-                
-        // 未压缩消息不足 20 条，不压缩
-        if (unsummarized.size() < keepCount) {
-            logger.info("[ContextManager] 未压缩消息不足 {} 条，跳过压缩", keepCount);
+
+        int highWatermark = (int) (maxContextTokens * COMPRESS_HIGH_WATERMARK);
+        int lowWatermark = (int) (maxContextTokens * COMPRESS_LOW_WATERMARK);
+        int usedTokens = estimateTokens(unsummarized);
+
+        logger.info("[ContextManager] sessionId={}, unsummarized={}, estimatedTokens={}, 高水位={}",
+                sessionId, unsummarized.size(), usedTokens, highWatermark);
+
+        if (usedTokens < highWatermark) {
             return;
         }
-        
-        // 压缩最早的 8 条（4 轮）
-        List<MemoryMessage> toCompress = unsummarized.subList(0, compressCount);
-        
-        try {
-            logger.info("[ContextManager] 触发压缩，sessionId={}, 压缩 {} 条消息", sessionId, compressCount);
-            String summary = generateSummary(toCompress);
-            List<String> messageIds = toCompress.stream().map(MemoryMessage::getId).toList();
-            memory.saveSummary(sessionId, summary, messageIds, estimateTokens(toCompress), estimateTokens(summary));
-            logger.info("[ContextManager] 压缩成功，sessionId={}, 生成摘要长度={}", sessionId, summary.length());
-        } catch (Exception e) {
-            logger.error("[ContextManager] 压缩失败，sessionId={}", sessionId, e);
+
+        logger.info("[ContextManager] 触发滞回压缩，sessionId={}, 从 {} tokens 压到 {} tokens 以下", sessionId, usedTokens, lowWatermark);
+        while (usedTokens > lowWatermark && !unsummarized.isEmpty()) {
+            int batch = Math.min(compressBatchSize * 2, unsummarized.size());
+            List<MemoryMessage> toCompress = new ArrayList<>(unsummarized.subList(0, batch));
+            try {
+                String summary = generateSummary(toCompress);
+                List<String> messageIds = toCompress.stream().map(MemoryMessage::getId).toList();
+                memory.saveSummary(sessionId, summary, messageIds, estimateTokens(toCompress), estimateTokens(summary));
+                logger.info("[ContextManager] 压缩 {} 条消息成功，摘要长度={}", batch, summary.length());
+            } catch (Exception e) {
+                // 压缩失败即停，保底滑窗在 buildContext 中兜住上下规模
+                logger.error("[ContextManager] 压缩失败，sessionId={}, 本轮跳过", sessionId, e);
+                break;
+            }
+            unsummarized = unsummarized.subList(batch, unsummarized.size());
+            usedTokens = estimateTokens(unsummarized);
         }
     }
-    
+
     /**
-     * 构建上下文消息列表
+     * 构建上下文消息列表（摘要 + 全量未压缩消息，时间正序）
      */
     private List<MemoryMessage> buildContext(String sessionId) {
         List<MemoryMessage> context = new ArrayList<>();
-        
+
         // 1. 获取摘要（最多 3 个）
         List<String> summaries = memory.getAllSummaries(sessionId);
-        
+
         logger.info("[ContextManager] buildContext sessionId={}, 摘要总数={}", sessionId, summaries.size());
-        
+
         if (!summaries.isEmpty()) {
             int startIndex = Math.max(0, summaries.size() - maxSummaries);
             List<String> recentSummaries = summaries.subList(startIndex, summaries.size());
-            
+
             // 每个摘要作为单独的 ASSISTANT 消息注入
             for (String summary : recentSummaries) {
                 MemoryMessage summaryMsg = new MemoryMessage(sessionId, MemoryMessage.Role.ASSISTANT, "[历史摘要] " + summary);
                 context.add(summaryMsg);
             }
         }
-        
-        // 2. 获取未压缩消息
+
+        // 2. 全量未压缩消息（正常路径只追加；仅压缩失败兜底时滑窗）
         Set<String> summarizedIds = memory.getSummarizedMessageIds(sessionId);
-        List<MemoryMessage> recentMessages = memory.getRecentMessages(sessionId, keepRecentRounds * 2);
-        List<MemoryMessage> unsummarized = recentMessages.stream().filter(m -> !summarizedIds.contains(m.getId())).toList();
-        
-        logger.info("[ContextManager] buildContext sessionId={}, recentMessages={}, unsummarized={}, 最终上下文={}",
-                sessionId, recentMessages.size(), unsummarized.size(), context.size() + unsummarized.size());
-        
+        List<MemoryMessage> allMessages = memory.getSessionHistory(sessionId);
+        List<MemoryMessage> unsummarized = allMessages.stream().filter(m -> !summarizedIds.contains(m.getId())).toList();
+
+        if (estimateTokens(unsummarized) > maxContextTokens) {
+            // 兜底：压缩连续失败导致超出预算，按轮数硬上限截取，牺牲缓存保上下文不爆
+            logger.warn("[ContextManager] 未压缩消息 {} tokens 超出预算 {}，启用兜底滑窗保留最近 {} 轮",
+                    estimateTokens(unsummarized), maxContextTokens, keepRecentRounds);
+            unsummarized = unsummarized.subList(Math.max(0, unsummarized.size() - keepRecentRounds * 2), unsummarized.size());
+        }
+
+        logger.info("[ContextManager] buildContext 最终上下文={}", context.size() + unsummarized.size());
+
         context.addAll(unsummarized);
         return context;
     }
@@ -286,5 +305,13 @@ public class ContextManager {
 
     public void setEnableSummaryCompression(boolean enableSummaryCompression) {
         this.enableSummaryCompression = enableSummaryCompression;
+    }
+
+    public int getMaxContextTokens() {
+        return maxContextTokens;
+    }
+
+    public void setMaxContextTokens(int maxContextTokens) {
+        this.maxContextTokens = maxContextTokens;
     }
 }

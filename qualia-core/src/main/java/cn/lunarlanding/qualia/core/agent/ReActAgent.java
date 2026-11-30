@@ -8,7 +8,6 @@ import cn.lunarlanding.qualia.core.memory.AttachmentRef;
 import cn.lunarlanding.qualia.core.memory.MemoryMessage;
 import cn.lunarlanding.qualia.core.model.chat.ChatChoice;
 import cn.lunarlanding.qualia.core.model.chat.ChatModel;
-import cn.lunarlanding.qualia.core.model.chat.ChatResponse;
 import cn.lunarlanding.qualia.core.model.chat.ChatMessage;
 import cn.lunarlanding.qualia.core.model.chat.Attachment;
 import cn.lunarlanding.qualia.core.model.chat.ChatUsage;
@@ -364,53 +363,54 @@ public class ReActAgent implements Agent {
         }
 
         return Flux.create(emitter -> {
-            int[] usageAccumulator = {0, 0, 0};
+            int[] usageAccumulator = {0, 0, 0, 0};
             long startTime = System.currentTimeMillis();
             if (contextManager.getMemory() != null) {
                 contextManager.getMemory().addUserMessage(sessionId, memoryText, attachmentRefs);
             }
             // 语言检测结果仅存活于本次请求，通过参数传递；
             // 若作为实例字段，单实例多会话并发时会互相覆盖导致提示词语言污染
-            String detectedLanguage = detectLanguage(memoryText);
+            String replyLanguage = detectLanguage(memoryText);
             List<AgentStep> allSteps = Collections.synchronizedList(new ArrayList<>());
-            List<ChatMessage> messages = initializeMessages(sessionId, input, attachments, detectedLanguage, readOnly, emitter, allSteps);
-            runIteration(emitter, messages, new AtomicInteger(0), startTime, allSteps, sessionId, usageAccumulator, detectedLanguage, readOnly);
+            List<ChatMessage> messages = initializeMessages(sessionId, input, attachments, replyLanguage, readOnly);
+            runIteration(emitter, messages, new AtomicInteger(0), startTime, allSteps, sessionId, usageAccumulator, readOnly);
         });
     }
 
     /**
-     * 初始化消息列表
+     * 初始化消息列表（前缀缓存友好排布）
      *
-     * 逻辑：
+     * 结构与变化频率严格分层，保证跨轮请求的字节级公共前缀尽可能长：
      *
-     * 1. 获取所有摘要列表和所有历史消息
-     * 2. 计算总token = 所有摘要token + 所有历史消息token
-     * 3. 如果 <= MAX_CONTEXT_TOKENS：使用所有摘要 + 所有历史消息
-     * 4. 如果 > MAX_CONTEXT_TOKENS：压缩最近4条之前的消息，使用所有摘要 + 最近4条
+     * 1. msg[0] 静态系统提示词（角色设定/指引/记忆块），永不变化
+     * 2. 历史：摘要 + 未压缩消息按原生 user/assistant 角色逐条追加，只增不改
+     *    （滑窗裁剪与摘要压缩是唯一重写点，由 ContextManager 低频滞回触发）
+     * 3. 当轮 user 输入，易变信息（当前时间/回复语言）作为小字附在尾部——
+     *    该消息本身每轮新增，携带易变内容不破坏前缀
      *
-     * @param sessionId   会话编号
-     * @param input       输入
-     * @param attachments 随消息发送的附件列表，可为 null
-     * @param detectedLanguage 本次请求检测到的用户语言（通过参数传递，避免并发会话互相污染）
-     * @param readOnly 只读问答开关（本次请求内有效，传递给系统提示词构建）
-     * @param emitter SSE 发射器（用于推送压缩步骤）
-     * @param allSteps 步骤收集器（用于存储压缩步骤）
+     * @param sessionId     会话编号
+     * @param input         输入
+     * @param attachments   随消息发送的附件列表，可为 null
+     * @param replyLanguage 本地语言检测结果（「请全程使用中文…」等指令文案，可为 null）
+     * @param readOnly      只读问答开关（本次请求内有效，传递给系统提示词构建）
      */
-    private List<ChatMessage> initializeMessages(String sessionId, String input, List<Attachment> attachments, String detectedLanguage, boolean readOnly, FluxSink<AgentResponse> emitter, List<AgentStep> allSteps) {
+    private List<ChatMessage> initializeMessages(String sessionId, String input, List<Attachment> attachments, String replyLanguage, boolean readOnly) {
         logger.info("[ReActAgent] initializeMessages sessionId={}", sessionId);
-        
+
         List<ChatMessage> chatMessages = new ArrayList<>();
+        chatMessages.add(ChatMessage.system(buildSystemPrompt(readOnly)));
 
         List<MemoryMessage> contextMessages = contextManager.getContextMessages(sessionId);
         logger.info("[ReActAgent] contextMessages size={}", contextMessages.size());
         for (MemoryMessage msg : contextMessages) {
-            String role = msg.getRole() == MemoryMessage.Role.USER ? "USER" : "ASSISTANT";
-            String content = msg.getContent();
-            String preview = content != null && content.length() > 200 ? content.substring(0, 200) + "..." : content;
-            logger.info("[ReActAgent]   {} : {}", role, preview);
+            if (msg.getRole() == MemoryMessage.Role.USER) {
+                chatMessages.add(ChatMessage.user(msg.getContent()));
+            } else {
+                chatMessages.add(ChatMessage.assistant(renderAssistantHistory(msg)));
+            }
         }
-        appendRecentMessages(chatMessages, contextMessages);
-        chatMessages.add(ChatMessage.system(buildSystemPrompt(detectedLanguage, readOnly)));
+
+        String volatileHint = buildVolatileHint(replyLanguage);
         if (attachments != null && !attachments.isEmpty()) {
             // 文档附件的正文边界块（截断到上限）；有图片时作为文本块随多模态消息发送，无图片时拼入纯文本消息
             String docBlock = buildDocumentBlock(attachments);
@@ -429,12 +429,13 @@ public class ReActAgent implements Agent {
                 if (!docBlock.isEmpty()) {
                     parts.add(ContentPart.text(docBlock));
                 }
+                parts.add(ContentPart.text(volatileHint));
                 chatMessages.add(ChatMessage.userWithParts(input == null ? "" : input, parts.toArray(new ContentPart[0])));
             } else {
-                chatMessages.add(ChatMessage.user(input == null ? "" : input + docBlock));
+                chatMessages.add(ChatMessage.user(input == null ? "" : input + docBlock + volatileHint));
             }
         } else {
-            chatMessages.add(ChatMessage.user(input));
+            chatMessages.add(ChatMessage.user(input == null ? volatileHint : input + volatileHint));
         }
         return chatMessages;
     }
@@ -464,29 +465,38 @@ public class ReActAgent implements Agent {
     }
 
     /**
-     * 追加最近消息到上下文
+     * 渲染历史助手消息为文本：最终回答 + ReAct 步骤详情（思考/行动/观察）。
+     * 观察结果走 ragflow JSON 展平，与旧打包文本信息量对齐。
      */
-    private void appendRecentMessages(List<ChatMessage> messages, List<MemoryMessage> recentMessages) {
-        if (!recentMessages.isEmpty()) {
-            StringBuilder context = new StringBuilder("最近对话:\n");
-            for (MemoryMessage msg : recentMessages) {
-                String roleName = msg.getRole() == MemoryMessage.Role.USER ? "用户" : "助手";
-                context.append(roleName).append(": ").append(msg.getContent()).append("\n");
-
-                // 追加ReAct步骤详情（仅ASSISTANT角色）
-                if (msg.getRole() == MemoryMessage.Role.ASSISTANT && msg.getSteps() != null && !msg.getSteps().isEmpty()) {
-                    for (AgentStep step : msg.getSteps()) {
-                        String stepPrefix = formatStepPrefix(step.getStepType());
-                        if (stepPrefix != null) {
-                            String stepContent = step.getStepType() == AgentStep.StepType.OBSERVATION ? flattenRagflowJson(step.getContent()) : step.getContent();
-                            context.append("  ").append(stepPrefix).append(stepContent).append("\n");
-                        }
-                    }
+    private String renderAssistantHistory(MemoryMessage msg) {
+        StringBuilder sb = new StringBuilder(msg.getContent() == null ? "" : msg.getContent());
+        if (msg.getSteps() != null) {
+            for (AgentStep step : msg.getSteps()) {
+                String stepPrefix = formatStepPrefix(step.getStepType());
+                if (stepPrefix != null) {
+                    String stepContent = step.getStepType() == AgentStep.StepType.OBSERVATION ? flattenRagflowJson(step.getContent()) : step.getContent();
+                    sb.append("\n").append(stepPrefix).append(stepContent);
                 }
-
             }
-            messages.add(ChatMessage.system(context.toString()));
         }
+        return sb.toString();
+    }
+
+    /**
+     * 构建易变信息小字，附在当轮 user 消息尾部。
+     * 该消息每轮新增，携带时间/语言等易变内容不影响前缀缓存。
+     */
+    private static String buildVolatileHint(String replyLanguage) {
+        LocalDateTime now = LocalDateTime.now();
+        String formatted = now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+        String dayOfWeek = now.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.CHINA);
+        StringBuilder hint = new StringBuilder();
+        hint.append("\n\n（系统提示：当前时间 ").append(formatted).append(" ").append(dayOfWeek);
+        if (replyLanguage != null) {
+            hint.append("；").append(replyLanguage);
+        }
+        hint.append("）");
+        return hint.toString();
     }
 
     /**
@@ -517,7 +527,6 @@ public class ReActAgent implements Agent {
                               List<AgentStep> allSteps,
                               String sessionId,
                               int[] usageAccumulator,
-                              String detectedLanguage,
                               boolean readOnly) {
 
 
@@ -739,7 +748,7 @@ public class ReActAgent implements Agent {
     
         // 递归继续下一轮
         iterationCount.incrementAndGet();
-        runIteration(emitter, messages, iterationCount, startTime, allSteps, sessionId, usageAccumulator, detectedLanguage, readOnly);
+        runIteration(emitter, messages, iterationCount, startTime, allSteps, sessionId, usageAccumulator, readOnly);
     }
     
     /**
@@ -749,6 +758,12 @@ public class ReActAgent implements Agent {
                               List<AgentStep> allSteps, String sessionId, int[] usageAccumulator, long startTime) {
         // 构建最终累计 usage
         ChatUsage totalUsage = new ChatUsage(usageAccumulator[0], usageAccumulator[1], usageAccumulator[2]);
+        totalUsage.setCachedTokens(usageAccumulator[3]);
+        if (usageAccumulator[0] > 0) {
+            long hitRate = Math.round(usageAccumulator[3] * 100.0 / usageAccumulator[0]);
+            logger.info("[ReActAgent] 本轮用量 prompt={} completion={} cached={} 命中率={}%",
+                    usageAccumulator[0], usageAccumulator[1], usageAccumulator[3], hitRate);
+        }
     
         long durationMs = System.currentTimeMillis() - startTime;
     
@@ -802,7 +817,7 @@ public class ReActAgent implements Agent {
 
     /**
      * 线程安全地累加 token 用量到累加器
-     * @param accumulator [promptTokens, completionTokens, totalTokens]
+     * @param accumulator [promptTokens, completionTokens, totalTokens, cachedTokens]
      * @param usage 本次调用的用量
      */
     private synchronized void accumulateUsage(int[] accumulator, ChatUsage usage) {
@@ -815,31 +830,35 @@ public class ReActAgent implements Agent {
         if (usage.getTotalTokens() != null) {
             accumulator[2] += usage.getTotalTokens();
         }
+        if (usage.getCachedTokens() != null) {
+            accumulator[3] += usage.getCachedTokens();
+        }
     }
 
     /**
-     * 使用 ChatModel 检测文本的主要语言
+     * 本地启发式语言检测（零 LLM 成本）：按 CJK 与拉丁字母占比判断回复语言指令。
      *
      * @param text 待检测文本
-     * @return BCP 47 语言代码（zh/en/ja 等），失败时返回 null
+     * @return 「请全程使用中文思考和回答」/「Think and respond in English throughout」，无法判断返回 null
      */
     private String detectLanguage(String text) {
         if (text == null || text.isEmpty()) {
             return null;
         }
-        try {
-            String prompt = Constant.LANGUAGE_DETECT_PROMPT.formatted(text);
-            ChatResponse response = model.chat(prompt);
-            if (response != null && response.getChoices() != null && !response.getChoices().isEmpty()) {
-                ChatMessage msg = response.getChoices().get(0).getMessage();
-                if (msg != null && msg.getContent() != null) {
-                    return "输入问题语言：" + msg.getContent().trim().toLowerCase();
-                }
+        int cjk = 0;
+        int latin = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (Character.UnicodeScript.of(c) == Character.UnicodeScript.HAN) {
+                cjk++;
+            } else if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) {
+                latin++;
             }
-        } catch (Exception e) {
-            logger.warn("语言检测失败: {}", e.getMessage());
         }
-        return null;
+        if (cjk == 0 && latin == 0) {
+            return null;
+        }
+        return cjk >= latin ? "请全程使用中文思考和回答" : "Think and respond in English throughout";
     }
 
     /**
@@ -926,17 +945,14 @@ public class ReActAgent implements Agent {
 
     /**
      * 构建系统提示词（行为约定与只读模式约束；工具签名由请求 tools 数组承载）
+     *
+     * <p>只允许静态内容：易变信息（当前时间/回复语言）由 {@link #buildVolatileHint}
+     * 附在当轮 user 消息尾部，本方法产物作为 msg[0]，字节级不变以命中前缀缓存。</p>
      */
-    private String buildSystemPrompt(String detectedLanguage, boolean readOnly) {
+    private String buildSystemPrompt(boolean readOnly) {
         StringBuilder prompt = new StringBuilder();
         // 首先注入用户配置的系统提示词（限制、角色定义等），确保 ReAct 推理阶段和最终回答阶段一致生效
         prompt.append(this.systemPrompt).append("\n\n");
-        // 注入本次请求检测到的用户语言，确保 thought 过程语言与用户一致
-        if (detectedLanguage != null) {
-            prompt.append(detectedLanguage).append("\n\n");
-        }
-        // 注入当前时间，避免智能体为获取时间而调用工具
-        prompt.append(buildCurrentTimeHint()).append("\n\n");
         // 使用统一的提示词（技能列表已封装为skill-selector工具）
         prompt.append(Constant.REACT_PROMPT_NO_SKILLS);
 
@@ -973,16 +989,6 @@ public class ReActAgent implements Agent {
     public String description() {
         return description;
     }
-    /**
-     * 构建当前时间提示，注入到系统提示词中，避免智能体为获取时间而调用 bash 等工具
-     */
-    private static String buildCurrentTimeHint() {
-        LocalDateTime now = LocalDateTime.now();
-        String formatted = now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
-        String dayOfWeek = now.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.CHINA);
-        return "当前时间：" + formatted + " " + dayOfWeek;
-    }
-
     public void setSystemPrompt(String systemPrompt) {
         this.systemPrompt = systemPrompt;
     }

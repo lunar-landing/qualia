@@ -8,6 +8,8 @@ public class ChatUsage {
     private Integer promptTokens;
     private Integer completionTokens;
     private Integer totalTokens;
+    /** 前缀缓存命中的 prompt tokens（prompt_tokens_details.cached_tokens / prompt_cache_hit_tokens） */
+    private Integer cachedTokens;
 
     public ChatUsage() {}
 
@@ -39,5 +41,13 @@ public class ChatUsage {
 
     public void setTotalTokens(Integer totalTokens) {
         this.totalTokens = totalTokens;
+    }
+
+    public Integer getCachedTokens() {
+        return cachedTokens;
+    }
+
+    public void setCachedTokens(Integer cachedTokens) {
+        this.cachedTokens = cachedTokens;
     }
 }

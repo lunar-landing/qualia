@@ -32,14 +32,13 @@ Qualia 是一个轻量级、模块化的 Java 框架，用于构建基于大语�
 ```
 qualia/
 ├── qualia-core/          # 核心模块
+├── qualia-code/          # Qualia Code 编码助手（后端 + 前端 + 桌面壳）
 └── qualia-docs/          # 项目文档
 ```
 
 **Qualia-core** 框架核心模块，提供智能体核心架构（ReActAgent、HarnessAgent）、模型协议抽象层（ChatModel、EmbeddingModel、RerankModel）、工具系统和 MCP 集成、会话记忆管理、RAG 检索管道以及技能系统。
 
-**Qualia-code** AI 编码助手产品，基于 Qualia 框架构建，提供完整的 Web IDE 体验，支持多会话管理与工作区切换、代码生成与分析、文件读写与搜索、终端命令执行、工具调用可视化展示、MCP 服务器管理、多模型配置与动态切换，以及流式响应和实时交互，支持桌面应用和 Web 两种部署模式。现拆为独立仓库，与前端（`qualia-code-ui`）、桌面壳（`qualia-code-desktop`）同仓维护，按 Maven 依赖引用 Central 上的 `qualia-core`。
-
-**Qualia-claw** 多智能体协作产品，基于 Qualia 框架构建，每个智能体拥有独立工位（系统托管工作区 + 独立会话记忆），支持职能角色设定、多智能体并行对话、全局技能与 MCP 服务器按智能体白名单引用、工作区文件浏览与预览、会话 token 用量统计，配置统一收敛在用户目录按产品隔离存储，同样支持桌面应用和 Web 两种部署模式。现已拆出本仓库，与桌面壳同仓维护，按 Maven 依赖引用 Central 上的 `qualia-core`。
+**Qualia-code** AI 编码助手产品，基于 Qualia 框架构建，提供完整的 Web IDE 体验，支持多会话管理与工作区切换、代码生成与分析、文件读写与搜索、终端命令执行、工具调用可视化展示、MCP 服务器管理、多模型配置与动态切换，以及流式响应和实时交互，支持桌面应用和 Web 两种部署模式。已并入本仓库，与前端（`qualia-code-ui`）、桌面壳（`qualia-code-desktop`）以多模块方式同仓维护，`qualia-core` 作为 Maven 依赖引用（发布于 Maven Central）。
 
 ## 🚀 快速开始
 
@@ -91,19 +90,20 @@ public class MyTools {
 
 **Qualia Code** 是基于 Qualia Core 框架构建的 AI 编码助手产品，提供完整的 Web IDE 体验。支持多会话管理与工作区切换、代码生成与分析、文件读写与搜索、终端命令执行，工具调用过程可视化展示。同时提供 MCP 服务器管理、多模型配置与动态切换、全局与工作区级技能扩展，支持桌面应用和 Web 两种部署模式。
 
-![img.png](docs/images/img.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="qualia-code/docs/images/welcome-dark.png">
+  <img src="qualia-code/docs/images/welcome-light.png" alt="欢迎页与三栏布局：侧栏、对话区与沙箱面板" width="960">
+</picture>
 
-![img_1.png](docs/images/img_1.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="qualia-code/docs/images/workspace-dark.png">
+  <img src="qualia-code/docs/images/workspace-light.png" alt="沙箱工作区：文件树、变更审查与内置浏览器" width="960">
+</picture>
 
-![img_2.png](docs/images/img_2.png)
-
-**Qualia Claw** 是基于 Qualia Core 框架构建的多智能体协作产品，每个智能体拥有独立工位（系统托管工作区 + 独立会话记忆），支持职能角色设定与多智能体并行对话。全局技能与 MCP 服务器按智能体白名单引用，内置工作区文件浏览与预览、会话 token 用量统计。配置统一收敛在用户目录按产品隔离存储，同样支持桌面应用和 Web 两种部署模式。
-
-![img_3.png](docs/images/img-3.png)
-
-![img_4.png](docs/images/img-4.png)
-
-![img_5.png](docs/images/img-5.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="qualia-code/docs/images/materials-dark.png">
+  <img src="qualia-code/docs/images/materials-light.png" alt="资料中心：会话可检索、可引用的知识库" width="960">
+</picture>
 
 ## 📦 发布
 
@@ -120,7 +120,7 @@ mvn clean deploy -pl qualia-core -P release -DskipTests
 
 ### 构建桌面应用
 
-本仓库不再包含桌面壳模块：Qualia Code 由其独立仓库构建，Qualia Claw 桌面应用同理。
+桌面应用在本仓库构建：`qualia-code/qualia-code-desktop` 提供桌面壳模块（SWT + 系统 WebView），配套打包脚本位于 `qualia-code/qualia-code-desktop/packaging/`（Windows `package-win.ps1`、macOS `package-mac.sh`）。
 
 ## 📄 许可证
 

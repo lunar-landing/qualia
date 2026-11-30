@@ -32,14 +32,13 @@ Based on the ReAct (Reasoning + Acting) paradigm, it supports complex task decom
 ```
 qualia/
 ├── qualia-core/          # Core module
+├── qualia-code/          # Qualia Code coding assistant (backend + web UI + desktop shell)
 └── qualia-docs/          # Project documentation
 ```
 
 **Qualia-core** The framework core module, providing the agent core architecture (ReActAgent, HarnessAgent), the model protocol abstraction layer (ChatModel, EmbeddingModel, RerankModel), the tool system and MCP integration, conversation memory management, the RAG retrieval pipeline, and the skill system.
 
-**Qualia-code** An AI coding assistant product built on the Qualia framework, delivering a complete Web IDE experience: multi-session management and workspace switching, code generation and analysis, file read/write and search, terminal command execution, tool-call visualization, MCP server management, multi-model configuration with dynamic switching, streaming responses and real-time interaction, available in both desktop and web deployment modes. It now lives in its own repository together with its Vue front end (`qualia-code-ui`) and SWT desktop shell (`qualia-code-desktop`), consuming `qualia-core` from Maven Central.
-
-**Qualia-claw** A multi-agent collaboration product built on the Qualia framework. Each agent has its own workstation (system-managed workspace + independent conversation memory), supporting role personas, parallel multi-agent conversations, global skills and MCP servers referenced via per-agent allowlists, workspace file browsing and preview, and per-session token usage statistics. All configuration is consolidated in the user home directory, isolated per product, and it likewise supports both desktop and web deployment modes. It has also been split out of this repository and consumes `qualia-core` from Maven Central as a regular dependency.
+**Qualia-code** An AI coding assistant product built on the Qualia framework, delivering a complete Web IDE experience: multi-session management and workspace switching, code generation and analysis, file read/write and search, terminal command execution, tool-call visualization, MCP server management, multi-model configuration with dynamic switching, streaming responses and real-time interaction, available in both desktop and web deployment modes. It now lives in this repository as a multi-module build together with its Vue front end (`qualia-code-ui`) and SWT desktop shell (`qualia-code-desktop`), consuming `qualia-core` as a Maven dependency (published to Maven Central).
 
 ## 🚀 Quick Start
 
@@ -91,19 +90,20 @@ public class MyTools {
 
 **Qualia Code** is an AI coding assistant product built on the Qualia Core framework, delivering a complete Web IDE experience. It supports multi-session management and workspace switching, code generation and analysis, file read/write and search, and terminal command execution, with tool-call progress visualized. It also provides MCP server management, multi-model configuration with dynamic switching, and global and workspace-level skill extensions, available in both desktop and web deployment modes.
 
-![img.png](docs/images/img.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="qualia-code/docs/images/welcome-dark.png">
+  <img src="qualia-code/docs/images/welcome-light.png" alt="Welcome page and three-pane layout: sidebar, chat area and workspace panel" width="960">
+</picture>
 
-![img_1.png](docs/images/img_1.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="qualia-code/docs/images/workspace-dark.png">
+  <img src="qualia-code/docs/images/workspace-light.png" alt="Sandbox workspace: file tree, diff review and built-in browser" width="960">
+</picture>
 
-![img_2.png](docs/images/img_2.png)
-
-**Qualia Claw** is a multi-agent collaboration product built on the Qualia Core framework. Each agent has its own workstation (system-managed workspace + independent conversation memory), supporting role personas and parallel multi-agent conversations. Global skills and MCP servers are referenced via per-agent allowlists, with built-in workspace file browsing and preview and per-session token usage statistics. All configuration is consolidated in the user home directory, isolated per product, and it likewise supports both desktop and web deployment modes.
-
-![img_3.png](docs/images/img-3.png)
-
-![img_4.png](docs/images/img-4.png)
-
-![img_5.png](docs/images/img-5.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="qualia-code/docs/images/materials-dark.png">
+  <img src="qualia-code/docs/images/materials-light.png" alt="Materials center: knowledge base retrievable and referencable in sessions" width="960">
+</picture>
 
 ## 📦 Release
 
@@ -120,7 +120,7 @@ mvn clean deploy -pl qualia-core -P release -DskipTests
 
 ### Build Desktop Apps
 
-This repository no longer ships a desktop shell module: the Qualia Code desktop app is built from its own repository, and the same goes for Qualia Claw.
+Desktop apps are built in this repository: `qualia-code/qualia-code-desktop` provides the desktop shell module (SWT + system WebView), with packaging scripts at `qualia-code/qualia-code-desktop/packaging/` (`package-win.ps1` for Windows, `package-mac.sh` for macOS).
 
 ## 📄 License
 

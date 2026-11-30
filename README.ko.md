@@ -32,14 +32,13 @@ ReAct(Reasoning + Acting) 패러다임을 기반으로 사고-행동-관찰 루�
 ```
 qualia/
 ├── qualia-core/          # 코어 모듈
+├── qualia-code/          # Qualia Code 코딩 어시스턴트(백엔드 + 프론트엔드 + 데스크톱 셸)
 └── qualia-docs/          # 프로젝트 문서
 ```
 
 **Qualia-core** 프레임워크 코어 모듈. 에이전트 코어 아키텍처(ReActAgent, HarnessAgent), 모델 프로토콜 추상 레이어(ChatModel, EmbeddingModel, RerankModel), 도구 시스템과 MCP 통합, 대화 메모리 관리, RAG 검색 파이프라인, 스킬 시스템을 제공합니다.
 
-**Qualia-code** Qualia 프레임워크 위에 구축된 AI 코딩 어시스턴트 제품. 완전한 Web IDE 경험을 제공하며, 멀티세션 관리와 워크스페이스 전환, 코드 생성과 분석, 파일 읽기/쓰기와 검색, 터미널 명령 실행, 도구 호출 시각화, MCP 서버 관리, 멀티모델 설정과 동적 전환, 스트리밍 응답과 실시간 상호작용을 지원합니다. 데스크톱 앱과 Web 두 가지 배포 모드를 지원합니다. 현재 별도 저장소로 분리되어 프론트엔드(`qualia-code-ui`), 데스크톱 셸(`qualia-code-desktop`)과 같은 저장소에서 관리되며, `qualia-core`는 Maven Central에서 의존성으로 가져옵니다.
-
-**Qualia-claw** Qualia 프레임워크 위에 구축된 멀티에이전트 협업 제품. 각 에이전트는 독립적인 워크스테이션(시스템 관리 워크스페이스 + 독립 대화 메모리)을 가지며, 롤 페르소나 설정, 멀티에이전트 병렬 대화, 글로벌 스킬과 MCP 서버의 에이전트별 화이트리스트 참조, 워크스페이스 파일 탐색과 미리보기, 세션별 토큰 사용량 통계를 지원합니다. 설정은 사용자 디렉토리에 제품별로 집약되며, 데스크톱 앱과 Web 양쪽 배포 모드를 지원합니다. 현재 별도 저장소로 분리되어, `qualia-core`는 Maven Central에서 의존성으로 가져옵니다.
+**Qualia-code** Qualia 프레임워크 위에 구축된 AI 코딩 어시스턴트 제품. 완전한 Web IDE 경험을 제공하며, 멀티세션 관리와 워크스페이스 전환, 코드 생성과 분석, 파일 읽기/쓰기와 검색, 터미널 명령 실행, 도구 호출 시각화, MCP 서버 관리, 멀티모델 설정과 동적 전환, 스트리밍 응답과 실시간 상호작용을 지원합니다. 데스크톱 앱과 Web 두 가지 배포 모드를 지원합니다. 현재는 본 저장소에 통합되어 프론트엔드(`qualia-code-ui`), 데스크톱 셸(`qualia-code-desktop`)과 멀티모듈로 함께 관리되며, `qualia-core`는 Maven 의존성(Maven Central 공개)으로 가져옵니다.
 
 ## 🚀 빠른 시작
 
@@ -91,19 +90,20 @@ public class MyTools {
 
 **Qualia Code**는 Qualia Core 프레임워크 위에 구축된 AI 코딩 어시스턴트 제품으로, 완전한 Web IDE 경험을 제공합니다. 멀티세션 관리와 워크스페이스 전환, 코드 생성과 분석, 파일 읽기/쓰기와 검색, 터미널 명령 실행을 지원하며, 도구 호출 프로세스를 시각화합니다. MCP 서버 관리, 멀티모델 설정과 동적 전환, 글로벌 및 워크스페이스 수준의 스킬 확장도 제공하며, 데스크톱 앱과 Web 두 가지 배포 모드를 지원합니다.
 
-![img.png](docs/images/img.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="qualia-code/docs/images/welcome-dark.png">
+  <img src="qualia-code/docs/images/welcome-light.png" alt="웰컴 화면과 3분할 레이아웃: 사이드바, 대화 영역, 샌드박스 패널" width="960">
+</picture>
 
-![img_1.png](docs/images/img_1.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="qualia-code/docs/images/workspace-dark.png">
+  <img src="qualia-code/docs/images/workspace-light.png" alt="샌드박스 워크스페이스: 파일 트리, 변경 검토, 내장 브라우저" width="960">
+</picture>
 
-![img_2.png](docs/images/img_2.png)
-
-**Qualia Claw**는 Qualia Core 프레임워크 위에 구축된 멀티에이전트 협업 제품입니다. 각 에이전트는 독립적인 워크스테이션(시스템 관리 워크스페이스 + 독립 대화 메모리)을 가지며, 롤 페르소나 설정과 멀티에이전트 병렬 대화를 지원합니다. 글로벌 스킬과 MCP 서버는 에이전트별 화이트리스트로 참조되며, 워크스페이스 파일 탐색과 미리보기, 세션별 토큰 사용량 통계가 내장되어 있습니다. 설정은 사용자 디렉토리에 제품별로 집약되며, 데스크톱 앱과 Web 양쪽 배포 모드를 지원합니다.
-
-![img_3.png](docs/images/img-3.png)
-
-![img_4.png](docs/images/img-4.png)
-
-![img_5.png](docs/images/img-5.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="qualia-code/docs/images/materials-dark.png">
+  <img src="qualia-code/docs/images/materials-light.png" alt="자료 센터: 세션에서 검색·참조 가능한 지식 베이스" width="960">
+</picture>
 
 ## 📦 릴리스
 
@@ -120,7 +120,7 @@ mvn clean deploy -pl qualia-core -P release -DskipTests
 
 ### 데스크톱 앱 빌드
 
-이 저장소에는 데스크톱 셸 모듈이 없습니다. Qualia Code와 Qualia Claw 데스크톱 앱은 각각 별도 저장소에서 빌드합니다.
+데스크톱 앱은 본 저장소에서 빌드합니다: `qualia-code/qualia-code-desktop`이 데스크톱 셸 모듈(SWT + 시스템 WebView)을 제공하며, 패키징 스크립트는 `qualia-code/qualia-code-desktop/packaging/`에 있습니다(Windows는 `package-win.ps1`, macOS는 `package-mac.sh`).
 
 ## 📄 라이선스
 

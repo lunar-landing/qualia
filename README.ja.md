@@ -32,14 +32,13 @@ ReAct（Reasoning + Acting）パラダイムに基づき、思考-行動-観察�
 ```
 qualia/
 ├── qualia-core/          # コアモジュール
+├── qualia-code/          # Qualia Code コーディングアシスタント（バックエンド + フロントエンド + デスクトップシェル）
 └── qualia-docs/          # プロジェクトドキュメント
 ```
 
 **Qualia-core** フレームワークコアモジュール。エージェントコアアーキテクチャ（ReActAgent、HarnessAgent）、モデルプロトコル抽象レイヤー（ChatModel、EmbeddingModel、RerankModel）、ツールシステムと MCP 統合、会話メモリ管理、RAG 検索パイプライン、スキルシステムを提供します。
 
-**Qualia-code** Qualia フレームワーク上に構築された AI コーディングアシスタント製品。完全な Web IDE エクスペリエンスを提供し、マルチセッション管理とワークスペース切り替え、コード生成と分析、ファイル読み書きと検索、ターミナルコマンド実行、ツール呼び出しの可視化、MCP サーバー管理、マルチモデル設定と動的切り替え、ストリーミングレスポンスとリアルタイムインタラクションをサポート。デスクトップアプリと Web の2つのデプロイモードをサポートします。現在は独立リポジトリに分離され、フロントエンド（`qualia-code-ui`）とデスクトップシェル（`qualia-code-desktop`）と同じリポジトリで管理され、`qualia-core` は Maven Central から依存取り込みしています。
-
-**Qualia-claw** Qualia フレームワーク上に構築されたマルチエージェント協調製品。各エージェントは独立したワークステーション（システム管理ワークスペース + 独立会話メモリ）を持ち、ロールペルソナ設定、マルチエージェント並行会話、グローバルスキルと MCP サーバーのエージェント別ホワイトリスト参照、ワークスペースファイルの参照とプレビュー、セッション別トークン使用量統計をサポート。設定はユーザーディレクトリに製品別に集約され、デスクトップアプリと Web の両方のデプロイモードをサポートします。現在は独立リポジトリに分離されており、`qualia-core` は Maven Central から依存取り込みしています。
+**Qualia-code** Qualia フレームワーク上に構築された AI コーディングアシスタント製品。完全な Web IDE エクスペリエンスを提供し、マルチセッション管理とワークスペース切り替え、コード生成と分析、ファイル読み書きと検索、ターミナルコマンド実行、ツール呼び出しの可視化、MCP サーバー管理、マルチモデル設定と動的切り替え、ストリーミングレスポンスとリアルタイムインタラクションをサポート。デスクトップアプリと Web の2つのデプロイモードをサポートします。現在は本リポジトリに統合され、フロントエンド（`qualia-code-ui`）とデスクトップシェル（`qualia-code-desktop`）とマルチモジュールで共同管理され、`qualia-core` は Maven 依存（Maven Central で公開）として取り込みます。
 
 ## 🚀 クイックスタート
 
@@ -91,19 +90,20 @@ public class MyTools {
 
 **Qualia Code** は Qualia Core フレームワーク上に構築された AI コーディングアシスタント製品で、完全な Web IDE エクスペリエンスを提供します。マルチセッション管理とワークスペース切り替え、コード生成と分析、ファイル読み書きと検索、ターミナルコマンド実行をサポートし、ツール呼び出しプロセスを可視化します。MCP サーバー管理、マルチモデル設定と動的切り替え、グローバルおよびワークスペースレベルのスキル拡張も提供し、デスクトップアプリと Web の2つのデプロイモードをサポートします。
 
-![img.png](docs/images/img.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="qualia-code/docs/images/welcome-dark.png">
+  <img src="qualia-code/docs/images/welcome-light.png" alt="ようこそ画面とスリーペインレイアウト：サイドバー、対話エリア、サンドボックスパネル" width="960">
+</picture>
 
-![img_1.png](docs/images/img_1.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="qualia-code/docs/images/workspace-dark.png">
+  <img src="qualia-code/docs/images/workspace-light.png" alt="サンドボックスワークスペース：ファイルツリー、変更レビュー、内蔵ブラウザ" width="960">
+</picture>
 
-![img_2.png](docs/images/img_2.png)
-
-**Qualia Claw** は Qualia Core フレームワーク上に構築されたマルチエージェント協調製品です。各エージェントは独立したワークステーション（システム管理ワークスペース + 独立会話メモリ）を持ち、ロールペルソナ設定とマルチエージェント並行会話をサポートします。グローバルスキルと MCP サーバーはエージェント別ホワイトリストで参照され、ワークスペースファイルの参照とプレビュー、セッション別トークン使用量統計が組み込まれています。設定はユーザーディレクトリに製品別に集約され、デスクトップアプリと Web の両方のデプロイモードをサポートします。
-
-![img_3.png](docs/images/img-3.png)
-
-![img_4.png](docs/images/img-4.png)
-
-![img_5.png](docs/images/img-5.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="qualia-code/docs/images/materials-dark.png">
+  <img src="qualia-code/docs/images/materials-light.png" alt="資料センター：セッション内で検索・参照可能なナレッジベース" width="960">
+</picture>
 
 ## 📦 リリース
 
@@ -120,7 +120,7 @@ mvn clean deploy -pl qualia-core -P release -DskipTests
 
 ### デスクトップアプリのビルド
 
-本リポジトリにデスクトップシェルモジュールは含まれません。Qualia Code デスクトップアプリも Qualia Claw デスクトップアプリも、それぞれ専用のリポジトリでビルドされます。
+デスクトップアプリは本リポジトリでビルドされます：`qualia-code/qualia-code-desktop` がデスクトップシェルモジュール（SWT + システム WebView）を提供し、パッケージングスクリプトは `qualia-code/qualia-code-desktop/packaging/` にあります（Windows は `package-win.ps1`、macOS は `package-mac.sh`）。
 
 ## 📄 ライセンス
 

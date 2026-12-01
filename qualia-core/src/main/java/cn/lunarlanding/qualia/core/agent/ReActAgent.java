@@ -27,6 +27,11 @@ import cn.lunarlanding.qualia.core.tool.KnowbaseToolAdapter;
 import cn.lunarlanding.qualia.core.memory.Memory;
 import cn.lunarlanding.qualia.core.memory.impl.MemMemory;
 import cn.lunarlanding.qualia.core.agent.context.ContextManager;
+import cn.lunarlanding.qualia.core.ext.AfterModelCallEvent;
+import cn.lunarlanding.qualia.core.ext.AfterToolCallEvent;
+import cn.lunarlanding.qualia.core.ext.AgentEventBus;
+import cn.lunarlanding.qualia.core.ext.BeforeModelCallEvent;
+import cn.lunarlanding.qualia.core.ext.BeforeToolCallEvent;
 import cn.lunarlanding.qualia.core.constant.Constant;
 import cn.lunarlanding.qualia.core.skill.Skill;
 import cn.lunarlanding.qualia.core.tool.impl.skill.SkillSelector;
@@ -71,6 +76,7 @@ public class ReActAgent implements Agent {
     protected String systemPrompt = "你是一个智能助手。";
     protected ContextManager contextManager;
     protected ChatModel model;
+    protected final AgentEventBus eventBus = new AgentEventBus();
 
     public ReActAgent(ChatModel model) {
         this(model, new MemMemory()); // 默认使用内存记忆，保证会话连续性
@@ -126,6 +132,13 @@ public class ReActAgent implements Agent {
      */
     public ChatModel getModel() {
         return model;
+    }
+
+    /**
+     * 扩展事件总线：订阅 Before/After 模型与工具事件（订阅顺序即拦截链顺序）
+     */
+    public AgentEventBus getEventBus() {
+        return eventBus;
     }
 
     /**
@@ -564,6 +577,13 @@ public class ReActAgent implements Agent {
             toolSpecs.add(tool.toToolSpec());
         }
     
+        // 扩展拦截点：模型调用前（可改写消息 / 裁剪工具；改写会破坏前缀缓存命中）
+        BeforeModelCallEvent beforeModelCall = new BeforeModelCallEvent(sessionId, current, messages, toolSpecs);
+        eventBus.dispatch(beforeModelCall);
+        List<ChatMessage> callMessages = beforeModelCall.getMessages();
+        List<ToolSpec> callTools = beforeModelCall.getTools();
+        long iterationStart = System.currentTimeMillis();
+
         // 原生 function calling：一条流两用——tool_calls 分片按 index 聚合；
         // 未出现工具调用的 content 即最终回答，实时透传（单循环制）
         StringBuilder contentBuffer = new StringBuilder();
@@ -573,7 +593,7 @@ public class ReActAgent implements Agent {
         boolean[] sawToolCalls = {false};
         final ChatUsage[] streamUsage = {null};
     
-        model.chatStream(messages, toolSpecs).doOnNext(token -> {
+        model.chatStream(callMessages, callTools).doOnNext(token -> {
     
             // 捕获 token 用量（最后一条chunk包含）
             if (token.getUsage() != null) {
@@ -642,7 +662,16 @@ public class ReActAgent implements Agent {
         if (streamUsage[0] != null) {
             accumulateUsage(usageAccumulator, streamUsage[0]);
         }
-    
+
+        // 扩展观测点：模型调用后（单次调用粒度的用量 / 耗时）
+        ChatUsage callUsage = streamUsage[0];
+        eventBus.dispatch(new AfterModelCallEvent(sessionId, current,
+                callUsage != null ? callUsage.getPromptTokens() : null,
+                callUsage != null ? callUsage.getCompletionTokens() : null,
+                callUsage != null ? callUsage.getCachedTokens() : null,
+                !callAggregator.isEmpty(),
+                System.currentTimeMillis() - iterationStart));
+
         List<ToolCallPayload> toolCalls = new ArrayList<>(callAggregator.values());
     
         // 无工具调用：content 即最终回答，收尾（单循环制，省去二次回答轮）
@@ -725,10 +754,27 @@ public class ReActAgent implements Agent {
                 actionResponse.addStep(actionStep);
                 emitter.next(actionResponse);
     
-                // 执行工具；观察步骤保留原始结果（来源提取依赖结构化 JSON），模型侧用展平文本
-                String toolResult = tool.execute(args);
-                observationContent = toolResult;
-                resultForModel = flattenRagflowJson(toolResult);
+                // 扩展拦截点：工具执行前（可改写参数 / 设置 vetoReason 否决执行）
+                BeforeToolCallEvent beforeTool = new BeforeToolCallEvent(sessionId, toolName, args);
+                eventBus.dispatch(beforeTool);
+                if (beforeTool.getVetoReason() != null && !beforeTool.getVetoReason().isEmpty()) {
+                    String vetoMsg = "错误：扩展拦截了工具调用：" + beforeTool.getVetoReason();
+                    observationContent = vetoMsg;
+                    resultForModel = vetoMsg;
+                } else {
+                    if (beforeTool.getArgs() != null) {
+                        args = beforeTool.getArgs();
+                    }
+                    long toolStart = System.currentTimeMillis();
+                    // 执行工具；观察步骤保留原始结果（来源提取依赖结构化 JSON），模型侧用展平文本
+                    String toolResult = tool.execute(args);
+                    // 扩展拦截点：工具执行后（可改写观察结果，改写后才是模型看到的内容）
+                    AfterToolCallEvent afterTool = new AfterToolCallEvent(sessionId, toolName, args, toolResult,
+                            System.currentTimeMillis() - toolStart, null);
+                    eventBus.dispatch(afterTool);
+                    observationContent = afterTool.getResult();
+                    resultForModel = flattenRagflowJson(afterTool.getResult());
+                }
             }
     
             // 真实执行结果或错误反馈均推送 OBSERVATION 步骤

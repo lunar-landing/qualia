@@ -17,8 +17,8 @@ public class WebCommand implements Callable<Integer> {
     @Option(names = {"-w", "--workspace"}, description = "工作区路径（默认复用最近打开的工作区，无则在页面中选择）")
     private Path workspace;
 
-    @Option(names = {"-p", "--port"}, description = "服务端口（默认 8080）")
-    private int port = 8080;
+    @Option(names = {"-p", "--port"}, description = "服务端口（默认 9090）")
+    private int port = 9090;
 
     @Override
     public Integer call() {

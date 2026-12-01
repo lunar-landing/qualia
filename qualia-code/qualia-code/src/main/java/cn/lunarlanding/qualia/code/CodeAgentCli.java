@@ -20,9 +20,12 @@ import java.util.concurrent.Callable;
 /**
  * Qualia Code CLI - 交互层
  */
-@Command(name = "qualia-code", mixinStandardHelpOptions = true, version = "1.0.0", description = "ReActAgent CLI - 本地开发智能助手",
+@Command(name = "qualia-code", mixinStandardHelpOptions = true, version = CodeAgentCli.VERSION, description = "ReActAgent CLI - 本地开发智能助手",
         subcommands = {InitCommand.class, WebCommand.class})
 public class CodeAgentCli implements Callable<Integer> {
+
+    /** 与根 POM 的 <revision> 保持一致（升版两处同步改） */
+    public static final String VERSION = "0.2.0";
 
     @Option(names = {"-w", "--workspace"}, description = "工作区路径（CLI 模式默认当前目录，Web 模式默认复用最近打开的工作区）")
     private Path workspace;

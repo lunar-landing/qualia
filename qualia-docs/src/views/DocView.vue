@@ -90,19 +90,27 @@ const docGroups: DocGroup[] = [
         file: 'function-tool.md',
         icon: `<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.84 1.804A1 1 0 018.82 1h2.36a1 1 0 01.98.804l.331 1.652a6.993 6.993 0 011.929 1.115l1.598-.54a1 1 0 011.186.447l1.18 2.044a1 1 0 01-.205 1.251l-1.267 1.113a7.047 7.047 0 010 2.228l1.267 1.113a1 1 0 01.206 1.25l-1.18 2.045a1 1 0 01-1.187.447l-1.598-.54a6.993 6.993 0 01-1.929 1.115l-.33 1.652a1 1 0 01-.98.804H8.82a1 1 0 01-.98-.804l-.331-1.652a6.993 6.993 0 01-1.929-1.115l-1.598.54a1 1 0 01-1.186-.447l-1.18-2.044a1 1 0 01.205-1.251l1.267-1.114a7.05 7.05 0 010-2.227L1.821 7.773a1 1 0 01-.206-1.25l1.18-2.045a1 1 0 011.187-.447l1.598.54A6.993 6.993 0 017.51 3.456l.33-1.652zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>`
       },
-      { 
-        title: '技能管理', 
+      {
+        title: '技能管理',
         description: 'Skill 编排与配置加载',
-        path: '/docs/skill', 
+        path: '/docs/skill',
         file: 'skill.md',
         icon: `<svg viewBox="0 0 20 20" fill="currentColor"><path d="M11.986 3H12a2 2 0 00-1.732 1l-.866.5A2 2 0 017.87 5.5l-.866.5A2 2 0 006 7.5V8a2 2 0 002 2h.5a2 2 0 002-2v-.5a.5.5 0 01.5-.5H12a2 2 0 002-2V4a2 2 0 00-2.014-1zM3.793 9.293a1 1 0 00-1.414 1.414l1.414-1.414zM5.5 12l-1.414 1.414a1 1 0 001.414 1.414L5.5 12zm3 3l-1.414 1.414a1 1 0 001.414 1.414L8.5 15zm3 3l-1.414 1.414a1 1 0 001.414 1.414L11.5 18zm3-3l1.414 1.414a1 1 0 01-1.414 1.414L14.5 15zm3-3l1.414 1.414a1 1 0 01-1.414 1.414L17.5 12zm-3-3l1.414-1.414a1 1 0 00-1.414-1.414L14.5 9z"/></svg>`
       },
+      {
+        title: '钩子事件',
+        description: '扩展事件总线与拦截钩子',
+        path: '/docs/hooks',
+        file: 'hooks.md',
+        icon: `<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10A1 1 0 0111.3 1.046zM9 3.553V12h3.645L8.22 16.447 13 9h-3.645L13 4.553 9 8V3.553z" clip-rule="evenodd"/></svg>`,
+        badge: '扩展'
+      },
 
-      { 
-        title: '多智能体', 
-        description: '多智能体协作与任务分解', 
-        path: '/docs/multi-agent', 
-        file: 'multi-agent.md', 
+      {
+        title: '多智能体',
+        description: '多智能体协作与任务分解',
+        path: '/docs/multi-agent',
+        file: 'multi-agent.md',
         icon: `<svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zM6 8a2 2 0 11-4 0 2 2 0 014 0zM1.49 15.326a.78.78 0 01-.358-.442 3 3 0 013.005-4.39 3 3 0 014.39-3.005.78.78 0 01.826.47 1.96 1.96 0 002.456.884 1.96 1.96 0 012.214.974 1.96 1.96 0 00.884 2.456.78.78 0 01.47.826 3 3 0 01-4.39 3.005 3 3 0 01-3.005-4.39.78.78 0 01.442-.358z"/></svg>` 
       }
     ]
@@ -876,6 +884,7 @@ onMounted(() => {
   padding: 9px 12px;
   border-bottom: 1px solid var(--line-soft);
   color: var(--ink-body);
+  word-break: keep-all;
 }
 
 .markdown-body :deep(tr:hover td) { background: #0c110d; }

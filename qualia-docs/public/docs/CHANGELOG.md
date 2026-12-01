@@ -4,6 +4,21 @@
 
 ---
 
+## [0.3.0] - 2026-12-01
+
+### 新增
+
+- **qualia-core / 扩展事件系统**：新增 `core.ext` 包与 `AgentEventBus` 事件总线，支持在 Agent 循环的关键决策点订阅事件，无需修改框架源码。首批开放四个事件：`BeforeModelCallEvent`（模型调用前，可整体替换 messages / 裁剪 tools）、`AfterModelCallEvent`（调用后，观测 prompt / completion / cached tokens 与耗时）、`BeforeToolCallEvent`（工具执行前，可改写参数或设置 `vetoReason` 否决执行，否决理由作为观察结果回传模型）、`AfterToolCallEvent`（执行后，可改写观察结果）。语义约定：订阅顺序即拦截链顺序；监听器异常逐个隔离，不传染 Agent 主循环；事件派发即快照，改写走整体替换；被否决的工具调用不触发 `AfterToolCallEvent`。通过 `agent.getEventBus().subscribe(...)` 编程式订阅。
+- **qualia-core / 缓存命中观测**：`ChatUsage` 新增 `cachedTokens` 字段，模型适配层解析智谱 / OpenAI 的 `prompt_tokens_details.cached_tokens` 与 DeepSeek 的 `prompt_cache_hit_tokens`；`ReActAgent` 按轮累计并在用量日志中输出命中率。
+- **qualia-docs / 教程站整站重构**：文档站切换为与 qualia-code 官网同源的 tmux 终端设计语言（分屏窗格、窗口标签、底部状态栏与实时时钟）；首页以 ANSI 块字 QUALIA 为视觉主元素；产品栏目移除（生态聚焦 Qualia Code）；「文档」更名为「教程」；新增「钩子事件」教程页；同步更新 README 四语言版本的项目介绍与产品截图。
+
+### 变更
+
+- **qualia-core / 上下文消息组装（前缀缓存优化）**：消息组装按「永不变 → 低频变 → 每轮变」重排——系统提示词（角色设定 / 指引 / 记忆块）静态化并固定为消息首项；历史改为原生 user / assistant 消息顺序追加，不再每轮滑窗改写；分钟级时间戳与回复语言提示移至当轮用户消息尾部。上下文压缩改为滞回触发：粗估 token 超预算 70% 才将最老批次摘要化至 40%，取代原先每轮 5 轮硬滑窗；新增 `maxContextTokens` 配置与压缩失败轮数兜底。实测智谱 GLM 连续对话前缀缓存命中率约 93%。注意：本变更改变了请求 prompt 的结构，模型行为可能与旧版本存在差异。
+- **qualia-core / 语言检测**：输入语言检测由每轮一次的 LLM 调用改为本地 CJK / 拉丁字符占比启发式判断，检测结果随「回复语言」提示附于当轮用户消息尾部。每轮节省一次模型调用。
+- **qualia-code / CLI 修正**：`--version` 输出由 1.0.0 修正为 0.2.0（新增 `VERSION` 常量，升版时与根 POM `<revision>` 同步）；`web` 子命令默认端口由 8080 修正为 9090，与主入口一致。
+- **qualia-docs / 教程示例对齐真实 API**：快速入门与 FAQ 的示例代码修正为可编译的真实 API——`DashscopeChatModel` 改单参构造并经 `modelName()` 指定模型；记忆示例改用 `MemMemory`（移除不存在的 `SessionMemory`）；工具注册改用 `@AsFunctionTool` / `@AsParameter` 注解加 `addTools()`（移除不存在的 `FunctionTool.builder()` 链式构建）；README 的 `registerToolsFrom` 修正为 `addTools()`；记忆持久化表述由「SQLite」修正为「JSON / MySQL」；Maven 版本要求由 3.6+ 提升至 3.8+。
+
 ## [0.2.0] - 2026-10-29
 
 ### 新增

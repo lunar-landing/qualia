@@ -49,7 +49,7 @@ agent.setMaxIterations(10);  // 最多推理10轮
 创建智能体时注入 Memory 实例，智能体会自动管理会话历史：
 
 ```java
-Memory memory = new SessionMemory(dataSource);
+Memory memory = new MemMemory(); // 内存实现；另有 JsonMemory / JdbcMemory 持久化实现
 ReActAgent agent = new ReActAgent(chatModel, memory);
 ```
 

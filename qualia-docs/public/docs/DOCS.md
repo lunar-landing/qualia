@@ -2,7 +2,7 @@
 
 ## 概述
 
-Qualia 是一个轻量级 Java 智能体框架，基于 ReAct（Reasoning + Acting）模式实现多步骤推理。框架提供 Agent、Model、Tool、Memory、MCP 五大核心能力，帮助开发者快速构建智能体应用。
+Qualia 是一个轻量级 Java 智能体框架，基于 ReAct（Reasoning + Acting）模式实现多步骤推理。框架提供 Agent、Model、Tool、Memory、Skill 五大核心能力，并通过 MCP 协议接入外部工具，帮助开发者快速构建智能体应用。
 
 ### 整体架构
 
@@ -11,7 +11,7 @@ Qualia 是一个轻量级 Java 智能体框架，基于 ReAct（Reasoning + Acti
 ## 环境要求
 
 - JDK 17+
-- Maven 3.6+
+- Maven 3.8+
 
 ## 添加依赖
 
@@ -28,11 +28,12 @@ Qualia 是一个轻量级 Java 智能体框架，基于 ReAct（Reasoning + Acti
 ### 1. 创建智能体
 
 ```java
-// 初始化模型
-ChatModel model = new DashscopeChatModel("your-api-key", "qwen-turbo");
+// 初始化模型（模型名通过 modelName() 切换）
+ChatModel model = new DashscopeChatModel("your-api-key");
+model.modelName("qwen-turbo");
 
-// 创建记忆（基于 SQLite）
-Memory memory = new SessionMemory(dataSource);
+// 创建记忆（内存实现；另有 JSON / MySQL 持久化实现）
+Memory memory = new MemMemory();
 
 // 创建智能体
 ReActAgent agent = new ReActAgent(model, memory);
@@ -42,16 +43,17 @@ agent.setSystemPrompt("你是一个专业的智能助手。");
 ### 2. 注册工具
 
 ```java
-// 创建搜索工具
-Tool searchTool = FunctionTool.builder()
-    .name("search")
-    .description("搜索互联网信息")
-    .parameter("query", String.class, "搜索关键词", true)
-    .execute(args -> searchWeb(args.get("query").toString()))
-    .build();
+public class MyTools {
 
-// 注册到智能体
-agent.addTool(searchTool);
+    // 方法返回 String，参数用 @AsParameter 标注
+    @AsFunctionTool(name = "search", description = "搜索互联网信息")
+    public String search(@AsParameter(description = "搜索关键词") String query) {
+        return searchWeb(query);
+    }
+}
+
+// 注解方法批量注册到智能体
+agent.addTools(new MyTools());
 ```
 
 ### 3. 执行对话
@@ -72,7 +74,7 @@ stream.subscribe(step -> System.out.println(step.getAnswer()));
 |------|------|------|
 | **Agent** | ReAct 智能体，支持多步骤推理 | [智能代理](/docs/react-agent) |
 | **Model** | 多模型适配，支持流式输出 | [模型服务](/docs/multi-model) |
-| **Memory** | 会话记忆，SQLite 持久化 | [对话记忆](/docs/memory-management) |
+| **Memory** | 会话记忆，JSON / MySQL 持久化 | [对话记忆](/docs/memory-management) |
 | **Tool** | 工具系统，支持自定义扩展 | [工具系统](/docs/function-tool) |
 | **Skill** | 技能编排，任务分解 | [技能管理](/docs/skill) |
 | **MCP** | 协议集成，远程工具发现 | [MCP 客户端](/docs/mcp-client) · [MCP 服务端](/docs/mcp-server) |

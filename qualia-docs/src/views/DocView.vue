@@ -562,7 +562,8 @@ onMounted(() => {
         </footer>
       </div>
       </div>
-      
+      </div>
+
       <!-- Right Sidebar TOC -->
       <aside v-if="headings.length > 0" class="doc-toc">
         <div class="toc-inner">
@@ -587,7 +588,6 @@ onMounted(() => {
           </nav>
         </div>
       </aside>
-    </div>
   </div>
 </template>
 

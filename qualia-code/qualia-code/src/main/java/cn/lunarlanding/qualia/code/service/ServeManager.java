@@ -46,8 +46,10 @@ public class ServeManager {
         Path logFile = Paths.get(System.getProperty("user.home"), ".qualia", "code", "serve.log");
         try {
             Files.createDirectories(logFile.getParent());
+            // 编码参数必须保留：JDK 17 中文 Windows 默认 GBK，serve 读模型流会按 GBK 解码 UTF-8 导致乱码
             ProcessBuilder pb = new ProcessBuilder(
-                    javaBin, "-jar", jar, "serve", "-w", workspace.toAbsolutePath().toString(), "-p", String.valueOf(port));
+                    javaBin, "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",
+                    "-jar", jar, "serve", "-w", workspace.toAbsolutePath().toString(), "-p", String.valueOf(port));
             pb.redirectOutput(ProcessBuilder.Redirect.appendTo(logFile.toFile()));
             pb.redirectErrorStream(true);
             pb.start(); // 不 waitFor：分离进程，父进程退出后 serve 常驻

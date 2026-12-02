@@ -389,7 +389,7 @@ const docNav = computed(() => activeGroups.value.flatMap(group => group.items))
 // 分区渲染：zone 变化处注入分区标签（QUALIA CORE 框架教程 / QUALIA CODE 产品文档）
 const renderGroups = computed(() => activeGroups.value.map((group, i) => ({
   ...group,
-  zoneHeader: group.zone && (i === 0 || activeGroups.value[i - 1].zone !== group.zone) ? group.zone : ''
+  zoneHeader: group.zone && (i === 0 || activeGroups.value[i - 1]?.zone !== group.zone) ? group.zone : ''
 })))
 
 const currentIndex = computed(() => docNav.value.findIndex(d => d.path === route.path || d.path === `/docs/${route.params.docId}`))
@@ -470,10 +470,7 @@ onMounted(() => {
   setTimeout(() => {
     isVisible.value = true
   }, 100)
-  
-  if (route.path.startsWith('/docs/') || route.path.startsWith('/qc/docs/')) {
-    loadDocument(route.path)
-  }
+  // 文档加载由上方 watch(route.path, { immediate: true }) 负责，这里不再重复触发
 })
 </script>
 

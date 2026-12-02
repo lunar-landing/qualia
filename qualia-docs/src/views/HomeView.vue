@@ -3,7 +3,7 @@ import { ref } from 'vue'
 
 const modules = [
   { no: 'MODULE 01', title: 'ReActAgent', desc: '思考-行动-观察循环，原生 function calling，单循环直出最终回答。' },
-  { no: 'MODULE 02', title: '模型抽象层', desc: 'DashScope / OpenAI / Claude / DeepSeek 统一接口，流式与非流式同构。' },
+  { no: 'MODULE 02', title: '模型抽象层', desc: 'DashScope / OpenAI / DeepSeek / 智谱 统一接口，流式与非流式同构。' },
   { no: 'MODULE 03', title: '注解工具系统', desc: '@AsFunctionTool 一个注解暴露为 function，MCP 三种传输一键接入。' },
   { no: 'MODULE 04', title: '会话记忆', desc: 'JSON / MySQL / 内存三实现，滑动窗口 + 摘要压缩 + 缓存友好排布。' },
   { no: 'MODULE 05', title: '知识库 RAG', desc: '建库、检索、重排序管道，检索结果结构化回传，可溯源。' },

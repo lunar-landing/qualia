@@ -1,73 +1,26 @@
 # qualia-docs
 
-This template should help get you started developing with Vue 3 in Vite.
+Qualia 文档站：框架教程（`/docs/*`）+ Qualia Code 产品文档（`/qc/docs/*`）双分区单页应用，Vue 3 + Vite + vue-router，tmux 终端风格（分屏窗格、窗口标签、状态栏）。
 
-## Recommended IDE Setup
-
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+## 本地开发
 
 ```sh
 npm install
+npm run dev        # http://localhost:5173
 ```
 
-### Compile and Hot-Reload for Development
+## 构建与检查
 
 ```sh
-npm run dev
-```
-
-### Type-Check, Compile and Minify for Production
-
-```sh
-npm run build
-```
-
-### Run Unit Tests with [Vitest](https://vitest.dev/)
-
-```sh
-npm run test:unit
-```
-
-### Run End-to-End Tests with [Playwright](https://playwright.dev)
-
-```sh
-# Install browsers for the first run
-npx playwright install
-
-# When testing on CI, must build the project first
-npm run build
-
-# Runs the end-to-end tests
-npm run test:e2e
-# Runs the tests only on Chromium
-npm run test:e2e -- --project=chromium
-# Runs the tests of a specific file
-npm run test:e2e -- tests/example.spec.ts
-# Runs the tests in debug mode
-npm run test:e2e -- --debug
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
+npm run build      # 类型检查（vue-tsc）+ 产物输出 dist/
+npm run test:unit  # Vitest 单测（jsdom）
+npm run test:e2e   # Playwright 端到端（首次需 npx playwright install）
 npm run lint
 ```
+
+## 内容维护
+
+- 页面正文为纯 Markdown，集中在 `public/docs/`：框架教程用原名（`react-agent.md` 等），Qualia Code 产品文档加 `qc-` 前缀（`qc-start.md`、`qc-web.md` 等，`tui.md` 除外）；
+- 左侧菜单、面包屑与上一篇/下一篇由 `src/views/DocView.vue` 的 `docGroups` 维护（按 `zone` 分区过滤），新增页面需要同时添加 md 文件与菜单条目；
+- 更新日志：`public/docs/CHANGELOG.md`，条目按模块（qualia-code / qualia-core / qualia-docs）归组，两个分区的菜单各有一个入口指向同一份文件；
+- 路由定义见 `src/router/index.ts`；markdown 渲染（含代码高亮与 TOC 锚点）见 `src/composables/useMarkdown.js`。

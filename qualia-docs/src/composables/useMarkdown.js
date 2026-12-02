@@ -68,13 +68,22 @@ export function useMarkdown() {
 
     const headings = []
     const lines = content.split('\n')
-    
+    let inFence = false
+
     lines.forEach((line) => {
       // 移除行尾的 \r（Windows 换行符）
       const cleanLine = line.replace(/\r$/, '')
+      // 围栏代码块内的 # 注释不是标题
+      if (/^\s*(```|~~~)/.test(cleanLine)) {
+        inFence = !inFence
+        return
+      }
+      if (inFence) return
       const match = cleanLine.match(/^(#{1,6})\s+(.+)$/)
       if (match) {
         const level = match[1].length
+        // h1 已从正文移除（页面标题栏展示），进 TOC 会指向不存在的锚点
+        if (level === 1) return
         const text = match[2].trim()
         const id = text
           .toLowerCase()

@@ -5,7 +5,7 @@ const capabilities = [
   { title: '代码分析', desc: '理解代码结构和架构并给出改进建议。' },
   { title: 'MCP 协议', desc: '无缝集成外部工具和数据源。' },
   { title: '上下文记忆', desc: '理解项目上下文并保持编码连贯性。' },
-  { title: '多模型适配', desc: '通义千问、OpenAI、Claude 等多种大语言模型。' },
+  { title: '多模型适配', desc: '通义千问、OpenAI、DeepSeek、智谱等多种大语言模型。' },
 ]
 
 const usecases = [
@@ -76,7 +76,7 @@ const usecases = [
           <h2 class="sec-title">让 AI 成为您的编程伙伴</h2>
           <p class="sec-lede">几分钟内构建您的编码助手。</p>
         </div>
-        <router-link class="btn btn-primary" to="/docs/qualia-docs">快速开始 →</router-link>
+        <router-link class="btn btn-primary" to="/qc/docs/start">快速开始 →</router-link>
       </div>
     </div>
   </div>

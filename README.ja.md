@@ -38,7 +38,7 @@ qualia/
 
 **Qualia-core** フレームワークコアモジュール。エージェントコアアーキテクチャ（ReActAgent、HarnessAgent）、モデルプロトコル抽象レイヤー（ChatModel、EmbeddingModel、RerankModel）、ツールシステムと MCP 統合、会話メモリ管理、RAG 検索パイプライン、スキルシステムを提供します。
 
-**Qualia-code** Qualia フレームワーク上に構築された AI コーディングアシスタント製品。完全な Web IDE エクスペリエンスを提供し、マルチセッション管理とワークスペース切り替え、コード生成と分析、ファイル読み書きと検索、ターミナルコマンド実行、ツール呼び出しの可視化、MCP サーバー管理、マルチモデル設定と動的切り替え、ストリーミングレスポンスとリアルタイムインタラクションをサポート。デスクトップアプリ、Web、TUI、CLIの4つのデプロイモードをサポートします。現在は本リポジトリに統合され、フロントエンド（`qualia-code-ui`）、ターミナルクライアント（`qualia-code-tui`）、デスクトップシェル（`qualia-code-desktop`）とマルチモジュールで共同管理され、`qualia-core` は Maven 依存（Maven Central で公開）として取り込みます。
+**Qualia-code** Qualia フレームワーク上に構築された AI コーディングアシスタント製品。完全な Web IDE エクスペリエンスを提供し、マルチセッション管理とワークスペース切り替え、コード生成と分析、ファイル読み書きと検索、ターミナルコマンド実行、ツール呼び出しの可視化、MCP サーバー管理、マルチモデル設定と動的切り替え、ストリーミングレスポンスとリアルタイムインタラクションをサポート。デスクトップアプリ、Web、TUI、CLIの4つのデプロイモードをサポートします。現在は本リポジトリに統合され、フロントエンド（`qualia-code-ui`）、デスクトップシェル（`qualia-code-desktop`）とマルチモジュールで共同管理され、`qualia-core` は Maven 依存（Maven Central で公開）として取り込みます。
 
 ## 🚀 クイックスタート
 
@@ -121,17 +121,6 @@ mvn clean deploy -pl qualia-core -P release -DskipTests
 ### デスクトップアプリのビルド
 
 デスクトップアプリは本リポジトリでビルドされます：`qualia-code/qualia-code-desktop` がデスクトップシェルモジュール（SWT + システム WebView）を提供し、パッケージングスクリプトは `qualia-code/qualia-code-desktop/packaging/` にあります（Windows は `package-win.ps1`、macOS は `package-mac.sh`）。
-
-### TUI のビルド
-
-`qualia-code/qualia-code-tui` はターミナルクライアントの fat jar をビルドします——Claude Code 風のターミナルインターフェースで、ストリーミングレスポンス、markdown レンダリング、スラッシュコマンド、マルチセッション管理、読み取り専用モードをサポートします：
-
-```bash
-mvn -pl qualia-code-tui -am package -DskipTests
-java -jar qualia-code/qualia-code-tui/target/qualia-code-tui-0.2.0.jar
-```
-
-TUI に作業させたいプロジェクトのディレクトリで起動してください（ワークスペースはデフォルトで現在のディレクトリ、`-w <path>` で明示指定可）。スラッシュコマンドの一覧はチュートリアルサイトの「TUI终端」ページを参照してください。
 
 ## 📄 ライセンス
 

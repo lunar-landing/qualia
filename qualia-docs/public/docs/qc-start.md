@@ -6,9 +6,9 @@ Qualia Code 提供 **Web、桌面、终端（TUI）、CLI** 四种形态，共�
 
 | 形态 | 适用场景 | 入口 |
 |------|------|------|
-| Web | 完整 Web IDE：对话区 + 沙箱工作区 + 资料中心 | `qualia-code web` |
+| Web | 完整 Web IDE：对话区 + 沙箱工作区 + 资料中心 | 主 jar（默认） |
 | 桌面 | 本地桌面应用（SWT + 系统 WebView） | 打包脚本 |
-| TUI | 终端里的完整产品能力，适合远程/SSH 场景 | `qualia-code-tui` jar |
+| TUI | 终端里的完整产品能力，适合远程/SSH 场景 | 主 jar `--tui` 参数 |
 | CLI | 经典命令行 REPL，最小依赖 | 主 jar `--cli` 参数 |
 
 ## 环境要求
@@ -27,7 +27,7 @@ java -jar qualia-code/target/qualia-code-0.2.0.jar init
 
 ## 2. 选择形态启动
 
-**Web**（默认端口 9090）：
+**Web**（默认端口 9090，主 jar 无参数默认即 Web）：
 
 ```bash
 java -jar qualia-code/target/qualia-code-0.2.0.jar web
@@ -40,8 +40,7 @@ java -jar qualia-code/target/qualia-code-0.2.0.jar web
 **终端（TUI）**：
 
 ```bash
-mvn -pl qualia-code-tui -am package -DskipTests
-java -jar qualia-code/qualia-code-tui/target/qualia-code-tui-0.2.0.jar
+java -jar qualia-code/target/qualia-code-0.2.0.jar --tui
 ```
 
 在想让 TUI 工作的项目目录下启动，工作区默认取当前目录。

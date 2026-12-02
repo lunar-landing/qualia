@@ -38,7 +38,7 @@ qualia/
 
 **Qualia-core** 框架核心模块，提供智能体核心架构（ReActAgent、HarnessAgent）、模型协议抽象层（ChatModel、EmbeddingModel、RerankModel）、工具系统和 MCP 集成、会话记忆管理、RAG 检索管道以及技能系统。
 
-**Qualia-code** AI 编码助手产品，基于 Qualia 框架构建，提供完整的 Web IDE 体验，支持多会话管理与工作区切换、代码生成与分析、文件读写与搜索、终端命令执行、工具调用可视化展示、MCP 服务器管理、多模型配置与动态切换，以及流式响应和实时交互，支持桌面应用、Web、TUI 与 CLI 四种部署模式。已并入本仓库，与前端（`qualia-code-ui`）、终端客户端（`qualia-code-tui`）、桌面壳（`qualia-code-desktop`）以多模块方式同仓维护，`qualia-core` 作为 Maven 依赖引用（发布于 Maven Central）。
+**Qualia-code** AI 编码助手产品，基于 Qualia 框架构建，提供完整的 Web IDE 体验，支持多会话管理与工作区切换、代码生成与分析、文件读写与搜索、终端命令执行、工具调用可视化展示、MCP 服务器管理、多模型配置与动态切换，以及流式响应和实时交互，支持桌面应用、Web、TUI 与 CLI 四种部署模式。已并入本仓库，与前端（`qualia-code-ui`）、桌面壳（`qualia-code-desktop`）以多模块方式同仓维护，`qualia-core` 作为 Maven 依赖引用（发布于 Maven Central）。
 
 ## 🚀 快速开始
 
@@ -121,17 +121,6 @@ mvn clean deploy -pl qualia-core -P release -DskipTests
 ### 构建桌面应用
 
 桌面应用在本仓库构建：`qualia-code/qualia-code-desktop` 提供桌面壳模块（SWT + 系统 WebView），配套打包脚本位于 `qualia-code/qualia-code-desktop/packaging/`（Windows `package-win.ps1`、macOS `package-mac.sh`）。
-
-### 构建 TUI
-
-`qualia-code/qualia-code-tui` 构建出终端客户端 fat jar——Claude Code 风格的终端界面，支持流式响应、markdown 渲染、斜杠命令、多会话管理与只读模式：
-
-```bash
-mvn -pl qualia-code-tui -am package -DskipTests
-java -jar qualia-code/qualia-code-tui/target/qualia-code-tui-0.2.0.jar
-```
-
-在想让 TUI 工作的项目目录下启动（工作区默认取当前目录，`-w <path>` 可显式指定）。完整斜杠命令见教程站「TUI终端」页。
 
 ## 📄 许可证
 

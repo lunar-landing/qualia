@@ -38,7 +38,7 @@ qualia/
 
 **Qualia-core** 프레임워크 코어 모듈. 에이전트 코어 아키텍처(ReActAgent, HarnessAgent), 모델 프로토콜 추상 레이어(ChatModel, EmbeddingModel, RerankModel), 도구 시스템과 MCP 통합, 대화 메모리 관리, RAG 검색 파이프라인, 스킬 시스템을 제공합니다.
 
-**Qualia-code** Qualia 프레임워크 위에 구축된 AI 코딩 어시스턴트 제품. 완전한 Web IDE 경험을 제공하며, 멀티세션 관리와 워크스페이스 전환, 코드 생성과 분석, 파일 읽기/쓰기와 검색, 터미널 명령 실행, 도구 호출 시각화, MCP 서버 관리, 멀티모델 설정과 동적 전환, 스트리밍 응답과 실시간 상호작용을 지원합니다. 데스크톱 앱, Web, TUI, CLI 네 가지 배포 모드를 지원합니다. 현재는 본 저장소에 통합되어 프론트엔드(`qualia-code-ui`), 터미널 클라이언트(`qualia-code-tui`), 데스크톱 셸(`qualia-code-desktop`)과 멀티모듈로 함께 관리되며, `qualia-core`는 Maven 의존성(Maven Central 공개)으로 가져옵니다.
+**Qualia-code** Qualia 프레임워크 위에 구축된 AI 코딩 어시스턴트 제품. 완전한 Web IDE 경험을 제공하며, 멀티세션 관리와 워크스페이스 전환, 코드 생성과 분석, 파일 읽기/쓰기와 검색, 터미널 명령 실행, 도구 호출 시각화, MCP 서버 관리, 멀티모델 설정과 동적 전환, 스트리밍 응답과 실시간 상호작용을 지원합니다. 데스크톱 앱, Web, TUI, CLI 네 가지 배포 모드를 지원합니다. 현재는 본 저장소에 통합되어 프론트엔드(`qualia-code-ui`), 데스크톱 셸(`qualia-code-desktop`)과 멀티모듈로 함께 관리되며, `qualia-core`는 Maven 의존성(Maven Central 공개)으로 가져옵니다.
 
 ## 🚀 빠른 시작
 
@@ -121,17 +121,6 @@ mvn clean deploy -pl qualia-core -P release -DskipTests
 ### 데스크톱 앱 빌드
 
 데스크톱 앱은 본 저장소에서 빌드합니다: `qualia-code/qualia-code-desktop`이 데스크톱 셸 모듈(SWT + 시스템 WebView)을 제공하며, 패키징 스크립트는 `qualia-code/qualia-code-desktop/packaging/`에 있습니다(Windows는 `package-win.ps1`, macOS는 `package-mac.sh`).
-
-### TUI 빌드
-
-`qualia-code/qualia-code-tui`는 터미널 클라이언트 fat jar를 빌드합니다——Claude Code 스타일의 터미널 인터페이스로, 스트리밍 응답, markdown 렌더링, 슬래시 명령, 멀티세션 관리, 읽기 전용 모드를 지원합니다:
-
-```bash
-mvn -pl qualia-code-tui -am package -DskipTests
-java -jar qualia-code/qualia-code-tui/target/qualia-code-tui-0.2.0.jar
-```
-
-TUI가 작업할 프로젝트 디렉터리에서 실행하세요(워크스페이스는 기본값으로 현재 디렉터리, `-w <path>`로 명시 지정 가능). 슬래시 명령 전체 목록은 튜토리얼 사이트의「TUI终端」페이지를 참고하세요.
 
 ## 📄 라이선스
 

@@ -67,11 +67,11 @@ public class TuiApp {
     private Terminal terminal;
     private LineReader reader;
 
-    TuiApp(Path workspacePath) {
+    public TuiApp(Path workspacePath) {
         this.workspacePath = workspacePath;
     }
 
-    void run() {
+    public void run() {
         chatService = ChatService.getInstance(workspacePath);
         chatService.initialize();
         agent = chatService.getAgent();

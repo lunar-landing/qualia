@@ -38,7 +38,7 @@ qualia/
 
 **Qualia-core** The framework core module, providing the agent core architecture (ReActAgent, HarnessAgent), the model protocol abstraction layer (ChatModel, EmbeddingModel, RerankModel), the tool system and MCP integration, conversation memory management, the RAG retrieval pipeline, and the skill system.
 
-**Qualia-code** An AI coding assistant product built on the Qualia framework, delivering a complete Web IDE experience: multi-session management and workspace switching, code generation and analysis, file read/write and search, terminal command execution, tool-call visualization, MCP server management, multi-model configuration with dynamic switching, streaming responses and real-time interaction, available in desktop, web, TUI and CLI deployment modes. It now lives in this repository as a multi-module build together with its Vue front end (`qualia-code-ui`), terminal client (`qualia-code-tui`) and SWT desktop shell (`qualia-code-desktop`), consuming `qualia-core` as a Maven dependency (published to Maven Central).
+**Qualia-code** An AI coding assistant product built on the Qualia framework, delivering a complete Web IDE experience: multi-session management and workspace switching, code generation and analysis, file read/write and search, terminal command execution, tool-call visualization, MCP server management, multi-model configuration with dynamic switching, streaming responses and real-time interaction, available in desktop, web, TUI and CLI deployment modes. It now lives in this repository as a multi-module build together with its Vue front end (`qualia-code-ui`), and SWT desktop shell (`qualia-code-desktop`), consuming `qualia-core` as a Maven dependency (published to Maven Central).
 
 ## 🚀 Quick Start
 
@@ -121,17 +121,6 @@ mvn clean deploy -pl qualia-core -P release -DskipTests
 ### Build Desktop Apps
 
 Desktop apps are built in this repository: `qualia-code/qualia-code-desktop` provides the desktop shell module (SWT + system WebView), with packaging scripts at `qualia-code/qualia-code-desktop/packaging/` (`package-win.ps1` for Windows, `package-mac.sh` for macOS).
-
-### Build the TUI
-
-`qualia-code/qualia-code-tui` builds a shaded terminal client jar — a Claude Code-style terminal interface with streaming responses, markdown rendering, slash commands, multi-session management and read-only mode:
-
-```bash
-mvn -pl qualia-code-tui -am package -DskipTests
-java -jar qualia-code/qualia-code-tui/target/qualia-code-tui-0.2.0.jar
-```
-
-Run it inside the project directory you want it to work on; `-w <path>` sets the workspace explicitly. See the "TUI终端" page in the qualia-docs tutorial site for the full slash-command list.
 
 ## 📄 License
 

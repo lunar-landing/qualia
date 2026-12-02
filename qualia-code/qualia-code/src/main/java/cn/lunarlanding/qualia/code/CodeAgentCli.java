@@ -36,6 +36,9 @@ public class CodeAgentCli implements Callable<Integer> {
     @Option(names = {"--cli"}, description = "使用CLI交互模式（默认Web模式）")
     private boolean cliMode = false;
 
+    @Option(names = {"--tui"}, description = "使用TUI终端交互模式（默认Web模式）")
+    private boolean tuiMode = false;
+
     public static void main(String[] args) {
         int exitCode = new CommandLine(new CodeAgentCli()).execute(args);
         System.exit(exitCode);
@@ -44,16 +47,19 @@ public class CodeAgentCli implements Callable<Integer> {
     @Override
     public Integer call() {
         try {
-            // CLI 交互模式回退当前目录；Web 模式未指定 -w 时复用最近历史，无历史则空启动由页面选择
+            // CLI 交互模式回退当前目录；TUI 同理；Web 模式未指定 -w 时复用最近历史，无历史则空启动由页面选择
             Path workspacePath;
-            if (cliMode) {
+            if (cliMode || tuiMode) {
                 workspacePath = workspace != null ? workspace : Path.of(System.getProperty("user.dir"));
             } else {
                 workspacePath = workspace != null ? workspace : WorkspaceHistory.latestValid();
             }
 
             // 根据模式选择启动方式
-            if (cliMode) {
+            if (tuiMode) {
+                // TUI 终端交互模式
+                new cn.lunarlanding.qualia.code.tui.TuiApp(workspacePath).run();
+            } else if (cliMode) {
                 // CLI 交互模式 - 使用统一的 ChatService
                 ChatService chatService = ChatService.getInstance(workspacePath);
                 chatService.initialize();

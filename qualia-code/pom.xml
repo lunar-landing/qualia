@@ -37,7 +37,6 @@
         <module>qualia-code-ui</module>
         <module>qualia-code</module>
         <module>qualia-code-desktop</module>
-        <module>qualia-code-tui</module>
     </modules>
 
     <build>

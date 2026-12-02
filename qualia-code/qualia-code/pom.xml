@@ -50,6 +50,13 @@
             <version>${picocli.version}</version>
         </dependency>
 
+        <!-- JLine 3：TUI 终端交互（行编辑 / 输入历史 / 终端原始模式） -->
+        <dependency>
+            <groupId>org.jline</groupId>
+            <artifactId>jline</artifactId>
+            <version>3.26.3</version>
+        </dependency>
+
         <!-- Spring Boot Web -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

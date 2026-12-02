@@ -38,7 +38,10 @@ public class CodeAgentCli implements Callable<Integer> {
     @Option(names = {"--tui"}, description = "使用TUI终端交互模式（默认Web模式）")
     private boolean tuiMode = false;
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws java.io.UnsupportedEncodingException {
+        // 强制 UTF-8：JDK 17 在中文 Windows 默认 GBK，避免 CLI 输出乱码
+        System.setOut(new java.io.PrintStream(System.out, true, "UTF-8"));
+        System.setErr(new java.io.PrintStream(System.err, true, "UTF-8"));
         int exitCode = new CommandLine(new CodeAgentCli()).execute(args);
         System.exit(exitCode);
     }

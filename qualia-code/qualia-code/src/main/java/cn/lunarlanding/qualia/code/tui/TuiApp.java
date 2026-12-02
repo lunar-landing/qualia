@@ -74,7 +74,8 @@ public class TuiApp {
 
     public void run() {
         try {
-            terminal = TerminalBuilder.builder().system(true).build();
+            // 强制 UTF-8：JDK 17 在中文 Windows 默认 GBK，终端为 65001 时输出会乱码
+            terminal = TerminalBuilder.builder().system(true).encoding(java.nio.charset.StandardCharsets.UTF_8).build();
         } catch (Exception e) {
             terminal = null;
         }

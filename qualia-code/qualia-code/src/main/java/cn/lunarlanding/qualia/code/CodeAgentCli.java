@@ -1,19 +1,18 @@
 package cn.lunarlanding.qualia.code;
 
 import com.alibaba.fastjson.JSONObject;
-import cn.lunarlanding.qualia.core.agent.HarnessAgent;
 import cn.lunarlanding.qualia.core.agent.spec.AgentResponse;
 import cn.lunarlanding.qualia.core.agent.spec.AgentStep;
 import cn.lunarlanding.qualia.code.cmd.InitCommand;
 import cn.lunarlanding.qualia.code.cmd.WebCommand;
-import cn.lunarlanding.qualia.code.service.ChatService;
+import cn.lunarlanding.qualia.code.service.ServeClient;
+import cn.lunarlanding.qualia.code.service.ServeManager;
 import cn.lunarlanding.qualia.code.service.WorkspaceHistory;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
 import java.nio.file.Path;
-import java.util.Iterator;
 import java.util.Scanner;
 import java.util.concurrent.Callable;
 
@@ -57,21 +56,21 @@ public class CodeAgentCli implements Callable<Integer> {
 
             // 根据模式选择启动方式
             if (tuiMode) {
-                // TUI 终端交互模式
-                new cn.lunarlanding.qualia.code.tui.TuiApp(workspacePath).run();
+                // TUI 终端交互模式（serve 未运行时自动拉起常驻服务）
+                ServeManager.ensureServe(workspacePath, port);
+                ServeClient serve = new ServeClient("http://localhost:" + port);
+                new cn.lunarlanding.qualia.code.tui.TuiApp(workspacePath, serve).run();
             } else if (cliMode) {
-                // CLI 交互模式 - 使用统一的 ChatService
-                ChatService chatService = ChatService.getInstance(workspacePath);
-                chatService.initialize();
-                CodeAgentConfig config = chatService.getConfig();
-                HarnessAgent agent = chatService.getAgent();
-                
-                if (config.getModels().isEmpty()) {
+                // CLI 交互模式（serve 客户端，未运行时自动拉起常驻服务）
+                ServeManager.ensureServe(workspacePath, port);
+                ServeClient serve = new ServeClient("http://localhost:" + port);
+                String current = serve.currentModelName();
+                if (current == null || current.isEmpty()) {
                     System.err.println("错误: 未配置模型，请先运行 'qualia-code init' 初始化配置");
                     return 1;
                 }
-                printWelcomeMessage(config, agent);
-                runInteractiveLoop(chatService);
+                printWelcomeMessage(workspacePath, serve);
+                runInteractiveLoop(serve);
             } else {
                 // Web 模式（默认）
                 WebApplication.start(workspacePath, port);
@@ -83,7 +82,7 @@ public class CodeAgentCli implements Callable<Integer> {
         }
     }
     
-    private void printWelcomeMessage(CodeAgentConfig config, HarnessAgent agent) {
+    private void printWelcomeMessage(Path workspacePath, ServeClient serve) {
         System.out.println();
         System.out.println(" ██████╗ ██╗   ██╗ █████╗ ██╗     ██╗ █████╗      ██████╗ ██████╗ ██████╗ ███████╗");
         System.out.println("██╔═══██╗██║   ██║██╔══██╗██║     ██║██╔══██╗    ██╔════╝██╔═══██╗██╔══██╗██╔════╝");
@@ -92,15 +91,15 @@ public class CodeAgentCli implements Callable<Integer> {
         System.out.println("╚██████╔╝╚██████╔╝██║  ██║███████╗██║██║  ██║    ╚██████╗╚██████╔╝██████╔╝███████╗");
         System.out.println(" ╚══▀▀═╝  ╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝╚═╝  ╚═╝     ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝");
         System.out.println();
-        System.out.println(" Workspace : " + config.getWorkspacePath().toAbsolutePath());
+        System.out.println(" Workspace : " + workspacePath.toAbsolutePath());
         System.out.println();
-        System.out.println(" Tools: " + agent.getTools().size() + "  Skills: " + agent.getSkills().size() + "  Mcp: " + config.getMcpServers().size());
+        System.out.println(" Tools: " + serve.tools().size() + "  Models: " + serve.models().size());
         System.out.println();
         System.out.println(" Type 'exit' to quit");
         System.out.println();
     }
     
-    private void runInteractiveLoop(ChatService chatService) {
+    private void runInteractiveLoop(ServeClient serve) {
         Scanner scanner = new Scanner(System.in);
         String sessionId = null; // 延迟创建会话
 
@@ -118,14 +117,12 @@ public class CodeAgentCli implements Callable<Integer> {
 
             // 首次输入时创建会话
             if (sessionId == null) {
-                sessionId = chatService.createSession(null).id;
+                sessionId = serve.createSession(null);
             }
 
             final int[] lastAnswerLen = {0};
-            Iterator<AgentResponse> iterator = chatService.sendMessage(sessionId, input);
-            while (iterator.hasNext()) {
-                handleResponse(iterator.next(), lastAnswerLen);
-            }
+            serve.streamChat(sessionId, input, null, false,
+                    response -> handleResponse(response, lastAnswerLen));
             System.out.println();
         }
     }

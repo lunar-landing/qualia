@@ -1,24 +1,21 @@
 package cn.lunarlanding.qualia.code.tui;
 
 import cn.lunarlanding.qualia.code.CodeAgentCli;
-import cn.lunarlanding.qualia.code.service.ChatService;
-import cn.lunarlanding.qualia.code.service.ChatService.SessionInfo;
-import cn.lunarlanding.qualia.core.agent.CallOptions;
-import cn.lunarlanding.qualia.core.agent.HarnessAgent;
+import cn.lunarlanding.qualia.code.service.ServeClient;
 import cn.lunarlanding.qualia.core.agent.spec.AgentStep;
 import cn.lunarlanding.qualia.core.agent.spec.AgentResponse;
-import cn.lunarlanding.qualia.core.ext.AfterModelCallEvent;
-import cn.lunarlanding.qualia.core.model.chat.ChatModel;
+import cn.lunarlanding.qualia.core.model.chat.ChatUsage;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import org.jline.reader.LineReader;
 import org.jline.reader.LineReaderBuilder;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
-import reactor.core.scheduler.Schedulers;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -45,13 +42,16 @@ public class TuiApp {
     private static final Pattern INLINE_MD = Pattern.compile("(`[^`]+`|\\*\\*[^*]+\\*\\*)");
 
     private final Path workspacePath;
-    private ChatService chatService;
-    private HarnessAgent agent;
+    private final ServeClient serve;
     private String sessionId;
+    private String model;
+    private String modelName;
     private boolean readOnly = false;
     private long totalPrompt;
     private long totalCached;
     private long totalCompletion;
+    /** 本轮最后一次出现的用量（AgentResponse.usage，轮末并入累计） */
+    private ChatUsage turnUsage;
     /** 流式回答增量基线（answer 事件为全量累计文本，按增量打印） */
     private int renderDelta;
     /** 刚打印过工具行（⏺/⎿），下一段输出前需空行分隔 */
@@ -67,15 +67,12 @@ public class TuiApp {
     private Terminal terminal;
     private LineReader reader;
 
-    public TuiApp(Path workspacePath) {
+    public TuiApp(Path workspacePath, ServeClient serve) {
         this.workspacePath = workspacePath;
+        this.serve = serve;
     }
 
     public void run() {
-        chatService = ChatService.getInstance(workspacePath);
-        chatService.initialize();
-        agent = chatService.getAgent();
-
         try {
             terminal = TerminalBuilder.builder().system(true).build();
         } catch (Exception e) {
@@ -83,13 +80,7 @@ public class TuiApp {
         }
         reader = LineReaderBuilder.builder().terminal(terminal).build();
 
-        // 事件订阅：轮级用量累计（AfterModelCallEvent，单次调用粒度）
-        agent.getEventBus().subscribe(AfterModelCallEvent.class, e -> {
-            if (e.getPromptTokens() != null) totalPrompt += e.getPromptTokens();
-            if (e.getCompletionTokens() != null) totalCompletion += e.getCompletionTokens();
-            if (e.getCachedTokens() != null) totalCached += e.getCachedTokens();
-        });
-
+        modelName = serve.currentModelName();
         printWelcome();
         loop();
     }
@@ -112,7 +103,7 @@ public class TuiApp {
         }
         println("");
         println(" " + ACCENT + "QUALIA CODE · TUI" + RESET + DIM + " ── "
-                + agent.getTools().size() + " tools · " + agent.getModel().modelName() + RESET);
+                + serve.agentTools().size() + " tools · " + modelName + RESET);
         println("");
         println(DIM + " cwd: " + cwd + RESET);
         println("");
@@ -152,7 +143,7 @@ public class TuiApp {
                 continue;
             }
             if (sessionId == null) {
-                sessionId = chatService.createSession(null).id;
+                sessionId = serve.createSession(null);
             }
             runTurn(input);
         }
@@ -163,34 +154,28 @@ public class TuiApp {
 
     private void runTurn(String input) {
         if (sessionId == null) {
-            sessionId = chatService.createSession(null).id;
+            sessionId = serve.createSession(null);
         }
-        CallOptions options = readOnly ? CallOptions.readOnly() : new CallOptions();
         renderDelta = 0;
         toolOutputPending = false;
         lineBuf.setLength(0);
         inCodeBlock = false;
+        turnUsage = null;
 
         println("");
         print(DIM + ACCENT + "✻ " + RESET + DIM + "思考中…");
 
-        boolean first = true;
+        AtomicBoolean first = new AtomicBoolean(true);
         try {
-            // subscribeOn：turn 在工作线程执行（Flux.create 的 lambda 在订阅线程同步跑），
-            // 主线程才能边收事件边渲染——否则整个 turn 阻塞跑完后一次性排水，无流式观感
-            Iterator<AgentResponse> iterator = chatService
-                    .sendMessageFlux(sessionId, input, null, options)
-                    .subscribeOn(Schedulers.boundedElastic())
-                    .toIterable()
-                    .iterator();
-            while (iterator.hasNext()) {
-                AgentResponse response = iterator.next();
-                if (first) {
+            serve.streamChat(sessionId, input, model, readOnly, response -> {
+                if (first.compareAndSet(true, false)) {
                     print(CLEAR_LINE);
-                    first = false;
+                }
+                if (response.getUsage() != null) {
+                    turnUsage = response.getUsage();
                 }
                 render(response);
-            }
+            });
         } catch (Exception e) {
             flushToolGroup();
             print(CLEAR_LINE);
@@ -199,6 +184,12 @@ public class TuiApp {
             return;
         }
 
+        if (turnUsage != null) {
+            if (turnUsage.getPromptTokens() != null) totalPrompt += turnUsage.getPromptTokens();
+            if (turnUsage.getCompletionTokens() != null) totalCompletion += turnUsage.getCompletionTokens();
+            if (turnUsage.getCachedTokens() != null) totalCached += turnUsage.getCachedTokens();
+            turnUsage = null;
+        }
         flushToolGroup();
         if (lineBuf.length() > 0) {
             emitLine(lineBuf.toString());
@@ -371,24 +362,25 @@ public class TuiApp {
         switch (cmd) {
             case "/help", "/?" -> printHelp();
             case "/new" -> {
-                sessionId = chatService.createSession(arg.isEmpty() ? null : arg).id;
+                sessionId = serve.createSession(arg.isEmpty() ? null : arg);
                 println(DIM + "新会话：" + sessionId + RESET);
             }
             case "/sessions" -> {
-                List<SessionInfo> sessions = chatService.getSessions();
+                JSONArray sessions = serve.sessions();
                 println("");
                 println(DIM + "会话列表（/switch 序号 切换）：");
                 for (int i = 0; i < sessions.size(); i++) {
-                    SessionInfo s = sessions.get(i);
-                    String mark = s.id.equals(sessionId) ? ACCENT + " ←" + RESET : "";
-                    println("  " + (i + 1) + ". " + s.title + DIM + " " + s.id.substring(0, 8) + RESET + mark);
+                    JSONObject s = sessions.getJSONObject(i);
+                    String id = s.getString("id");
+                    String mark = id.equals(sessionId) ? ACCENT + " ←" + RESET : "";
+                    println("  " + (i + 1) + ". " + s.getString("title") + DIM + " " + id.substring(0, 8) + RESET + mark);
                 }
                 println("");
             }
             case "/switch" -> {
                 try {
-                    List<SessionInfo> sessions = chatService.getSessions();
-                    sessionId = sessions.get(Integer.parseInt(arg) - 1).id;
+                    JSONArray sessions = serve.sessions();
+                    sessionId = sessions.getJSONObject(Integer.parseInt(arg) - 1).getString("id");
                     println(DIM + "已切换：" + sessionId + RESET);
                 } catch (Exception e) {
                     println(RED + "切换失败：" + e.getMessage() + RESET);
@@ -396,21 +388,32 @@ public class TuiApp {
             }
             case "/model" -> {
                 if (arg.isEmpty()) {
-                    println(DIM + "当前模型：" + agent.getModel().modelName() + RESET);
+                    println(DIM + "当前模型：" + serve.currentModelName() + RESET);
                 } else {
-                    if (chatService.getConfig().getModelByName(arg) == null) {
+                    boolean exists = false;
+                    JSONArray ms = serve.models();
+                    for (int i = 0; i < ms.size(); i++) {
+                        if (arg.equals(ms.getJSONObject(i).getString("name"))) {
+                            exists = true;
+                            break;
+                        }
+                    }
+                    if (!exists) {
                         println(RED + "切换失败：模型「" + arg + "」不存在，/models 查看可用模型" + RESET);
                     } else {
-                        chatService.switchModel(arg);
-                        println(DIM + "已切换模型：" + agent.getModel().modelName() + RESET);
+                        model = arg;
+                        println(DIM + "已切换模型（下轮生效）：" + arg + RESET);
                     }
                 }
             }
             case "/models" -> {
                 println("");
                 println(DIM + "已配置模型（/model 名称 切换）：");
-                chatService.getConfig().getModels().forEach(m ->
-                        println("  " + m.getName() + " · " + m.getProvider() + " · " + m.getModel()));
+                JSONArray models = serve.models();
+                for (int i = 0; i < models.size(); i++) {
+                    JSONObject m = models.getJSONObject(i);
+                    println("  " + m.getString("name") + " · " + m.getString("provider") + " · " + m.getString("model"));
+                }
                 println("");
             }
             case "/mode" -> {
@@ -423,9 +426,10 @@ public class TuiApp {
                         + "（" + hit + "%）· ↓ " + totalCompletion + RESET);
             }
             case "/tools" -> {
+                List<String> tools = serve.agentTools();
                 println("");
-                println(DIM + "已注册工具（" + agent.getTools().size() + "）：");
-                agent.getTools().forEach(t -> println("  " + t.getName()));
+                println(DIM + "已注册工具（" + tools.size() + "）：");
+                tools.forEach(t -> println("  " + t));
                 println("");
             }
             case "/clear" -> print("\u001b[2J\u001b[H");

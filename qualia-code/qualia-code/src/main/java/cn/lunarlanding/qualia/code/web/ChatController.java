@@ -6,6 +6,7 @@ import cn.lunarlanding.qualia.core.agent.spec.AgentResponse;
 import cn.lunarlanding.qualia.core.memory.MemoryMessage;
 import cn.lunarlanding.qualia.core.model.chat.Attachment;
 import cn.lunarlanding.qualia.code.service.AttachmentService;
+import cn.lunarlanding.qualia.code.WebApplication;
 import cn.lunarlanding.qualia.code.service.ChatService;
 import cn.lunarlanding.qualia.code.service.ChatService.SessionInfo;
 import cn.lunarlanding.qualia.code.service.WorkspaceDataStore;
@@ -141,6 +142,18 @@ public class ChatController {
             session.workspace = target == null ? null : target.toString();
         }
         return ResponseEntity.ok(Map.of("success", true, "session", session));
+    }
+
+    /**
+     * 运行时 Agent 工具清单（含内置/技能/MCP 注册的实时结果，供终端客户端使用）
+     */
+    @GetMapping("/tools")
+    public ResponseEntity<List<String>> getAgentTools() {
+        Path workspacePath = WebApplication.getCurrentWorkspace();
+        ChatService chatService = ChatService.getInstance(workspacePath);
+        return ResponseEntity.ok(chatService.getAgent().getTools().stream()
+                .map(t -> t.getName())
+                .collect(Collectors.toList()));
     }
 
     /**

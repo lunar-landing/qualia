@@ -11,7 +11,7 @@ import java.util.concurrent.Callable;
 /**
  * 启动 Web 界面命令
  */
-@Command(name = "web", description = "启动 Web 界面，提供可视化配置和问答")
+@Command(name = "web", aliases = {"serve"}, description = "启动 Web 界面，提供可视化配置和问答")
 public class WebCommand implements Callable<Integer> {
 
     @Option(names = {"-w", "--workspace"}, description = "工作区路径（默认复用最近打开的工作区，无则在页面中选择）")

@@ -20,3 +20,5 @@ java -jar qualia-code/target/qualia-code-0.2.0.jar web
 |------|------|
 | `-w, --workspace <路径>` | 工作区路径（默认复用最近打开的工作区，无则在页面中选择） |
 | `-p, --port <端口>` | 服务端口（默认 9090） |
+
+`serve` 子命令是 `web` 的别名。serve 即常驻服务本体：Web 页面、REST/SSE API、定时任务调度都由它承载，TUI/CLI 终端客户端会自动连接（未运行时自动拉起）。

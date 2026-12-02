@@ -44,3 +44,7 @@ java -jar qualia-code/target/qualia-code-0.2.0.jar --tui
 ```
 
 在想让 TUI 工作的项目目录下启动，工作区默认取当前目录。
+
+## serve 常驻服务
+
+serve 是常驻服务本体（REST/SSE API + 页面 + 定时任务调度），Web / TUI / CLI 都是其客户端入口。TUI / CLI 首次启动若 serve 未运行会自动拉起（默认 `localhost:9090`，日志 `~/.qualia/code/serve.log`）；退出终端入口不停服务。需要无头部署时用 `web`/`serve` 子命令显式启动。

@@ -4,6 +4,12 @@
 
 ---
 
+## [0.3.1] - 2026-12-02
+
+### 新增
+
+- **qualia-code / 终端交互形态（TUI）**：新增 `qualia-code-tui` 模块，为 Qualia Code 提供终端交互形态，与 Web/Desktop/CLI 共享同一 ChatService、模型配置（`~/.qualia/code/config.json`）、全局会话桶与记忆存储，同一工作区四端互通。特性：Claude Code 风格交互（`❯` 提示符、JLine 行编辑与 ↑/↓ 输入历史）；打字机流式回答与 markdown 渲染（标题加粗、行内代码主题绿、围栏代码块缩进）；无叙述分隔的连续工具调用同行追加（`a → b → c`），工具结果只显完成字数不回显原文，错误以红色原文显示；多会话管理（`/new` · `/sessions` · `/switch`，切换后历史完整恢复）；智能体/只读模式切换（`/mode`，只读仅开放查询类工具）；累计用量统计（`/usage`，含缓存命中率）；模型热切换（`/model`，无效名称明确报错）。主色调为终端薄荷绿 `#4ade80`，与文档站同源。构建：`mvn -pl qualia-code-tui -am package -DskipTests`，`java -jar` 直接运行；教程见「TUI终端」页。
+
 ## [0.3.0] - 2026-12-01
 
 ### 新增

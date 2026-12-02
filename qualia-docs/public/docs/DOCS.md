@@ -99,4 +99,5 @@ stream.subscribe(step -> System.out.println(step.getAnswer()));
 
 - 阅读 [智能代理](/docs/react-agent) 了解 Agent 详细配置
 - 阅读 [工具系统](/docs/function-tool) 学习自定义工具开发
+- 阅读 [TUI终端](/qc/docs/tui) 在命令行使用 Qualia Code 完整产品能力
 - 阅读 [平台示例](/docs/example-platform) 查看完整业务应用

@@ -1,0 +1,22 @@
+# Web界面
+
+## 启动
+
+主 jar 无参数默认即 Web 模式：
+
+```bash
+java -jar qualia-code/target/qualia-code-0.2.0.jar
+```
+
+或显式使用 `web` 子命令：
+
+```bash
+java -jar qualia-code/target/qualia-code-0.2.0.jar web
+```
+
+浏览器打开 `http://localhost:9090`。
+
+| 参数 | 说明 |
+|------|------|
+| `-w, --workspace <路径>` | 工作区路径（默认复用最近打开的工作区，无则在页面中选择） |
+| `-p, --port <端口>` | 服务端口（默认 9090） |

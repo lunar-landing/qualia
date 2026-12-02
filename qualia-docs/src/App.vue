@@ -4,7 +4,7 @@ import { computed, ref, onMounted, onUnmounted } from 'vue'
 
 const route = useRoute()
 const isDocPage = computed(() => route.path.startsWith('/docs'))
-const isCodePage = computed(() => route.path.startsWith('/product/'))
+const isCodePage = computed(() => route.path.startsWith('/product/') || route.path.startsWith('/qc/docs'))
 
 const time = ref('')
 let timer: ReturnType<typeof setInterval> | null = null
@@ -40,7 +40,13 @@ onUnmounted(() => {
         <nav class="wins" aria-label="页面导航">
           <router-link to="/" class="win" :class="{ 'is-active': route.path === '/' }">0:首页</router-link>
           <router-link to="/docs/qualia-docs" class="win" :class="{ 'is-active': isDocPage }">1:教程</router-link>
-          <router-link to="/product/qualia-code" class="win" :class="{ 'is-active': isCodePage }">2:qualia-code</router-link>
+          <div class="win-wrap">
+            <router-link to="/product/qualia-code" class="win" :class="{ 'is-active': isCodePage }">2:qualia-code <span class="win-caret">▾</span></router-link>
+            <div class="win-drop">
+              <router-link to="/product/qualia-code" class="win-drop-item">产品主页</router-link>
+              <router-link to="/qc/docs/start" class="win-drop-item">产品文档 · 快速开始</router-link>
+            </div>
+          </div>
         </nav>
 
         <span class="host">
@@ -132,6 +138,47 @@ onUnmounted(() => {
 }
 
 .win:hover { color: var(--bar-ink); }
+
+.win-caret {
+  font-size: 9px;
+  color: var(--bar-dim);
+  margin-left: 2px;
+}
+.win-wrap:hover .win-caret { color: var(--bar-ink); }
+
+.win-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.win-drop {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 168px;
+  display: none;
+  flex-direction: column;
+  background: var(--bg, #06080d);
+  border: 1px solid var(--line-soft);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  z-index: 60;
+}
+.win-wrap:hover .win-drop {
+  display: flex;
+}
+.win-drop-item {
+  padding: 9px 14px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--bar-dim);
+  white-space: nowrap;
+}
+.win-drop-item + .win-drop-item {
+  border-top: 1px solid var(--line-dash);
+}
+.win-drop-item:hover {
+  color: var(--bar-ink);
+  background: var(--win-active-bg);
+}
 
 .win.is-active {
   color: var(--bar-ink);

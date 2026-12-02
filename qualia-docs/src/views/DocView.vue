@@ -28,12 +28,17 @@ interface DocItem {
 
 interface DocGroup {
   title: string
+  zone?: string
   items: DocItem[]
 }
+
+const ZONE_CORE = 'QUALIA CORE · 框架教程'
+const ZONE_PRODUCT = 'QUALIA CODE · 产品文档'
 
 const docGroups: DocGroup[] = [
   {
     title: '入门指南',
+    zone: ZONE_CORE,
     items: [
       { 
         title: '快速入门', 
@@ -54,6 +59,7 @@ const docGroups: DocGroup[] = [
   },
   {
     title: '核心功能',
+    zone: ZONE_CORE,
     items: [
       { 
         title: '智能代理', 
@@ -117,25 +123,27 @@ const docGroups: DocGroup[] = [
   },
   {
     title: 'MCP',
+    zone: ZONE_CORE,
     items: [
-      { 
-        title: 'MCP 客户端', 
-        description: '连接远程 MCP 服务器与工具调用', 
-        path: '/docs/mcp-client', 
-        file: 'mcp-client.md', 
-        icon: `<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2 10a8 8 0 1116 0 8 8 0 01-16 0zm8-6a.75.75 0 01.75.75v4.5h4.5a.75.75 0 010 1.5h-4.5v4.5a.75.75 0 01-1.5 0v-4.5h-4.5a.75.75 0 010-1.5h4.5v-4.5A.75.75 0 0110 4z" clip-rule="evenodd"/></svg>` 
+      {
+        title: 'MCP 客户端',
+        description: '连接远程 MCP 服务器与工具调用',
+        path: '/docs/mcp-client',
+        file: 'mcp-client.md',
+        icon: `<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2 10a8 8 0 1116 0 8 8 0 01-16 0zm8-6a.75.75 0 01.75.75v4.5h4.5a.75.75 0 010 1.5h-4.5v4.5a.75.75 0 01-1.5 0v-4.5h-4.5a.75.75 0 010-1.5h4.5v-4.5A.75.75 0 0110 4z" clip-rule="evenodd"/></svg>`
       },
-      { 
-        title: 'MCP 服务端', 
-        description: '暴露本地工具为 MCP 服务', 
-        path: '/docs/mcp-server', 
-        file: 'mcp-server.md', 
-        icon: `<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2 4.25A2.25 2.25 0 014.25 2h11.5A2.25 2.25 0 0118 4.25v8.5A2.25 2.25 0 0115.75 15h-3.105a3.001 3.001 0 001.663-.996l.544-.544a.75.75 0 00-1.06-1.06l-.545.544A1.5 1.5 0 0110.645 13.5H9.354a1.5 1.5 0 01-1.473-1.118l-.545-.544a.75.75 0 10-1.06 1.06l.544.544A3.001 3.001 0 008.479 15H4.25A2.25 2.25 0 012 12.75v-8.5zm1.5 0a.75.75 0 01.75-.75h11.5a.75.75 0 01.75.75v8.5a.75.75 0 01-.75.75H4.25a.75.75 0 01-.75-.75v-8.5z" clip-rule="evenodd"/></svg>` 
+      {
+        title: 'MCP 服务端',
+        description: '暴露本地工具为 MCP 服务',
+        path: '/docs/mcp-server',
+        file: 'mcp-server.md',
+        icon: `<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2 4.25A2.25 2.25 0 014.25 2h11.5A2.25 2.25 0 0118 4.25v8.5A2.25 2.25 0 0115.75 15h-3.105a3.001 3.001 0 001.663-.996l.544-.544a.75.75 0 00-1.06-1.06l-.545.544A1.5 1.5 0 0110.645 13.5H9.354a1.5 1.5 0 01-1.473-1.118l-.545-.544a.75.75 0 10-1.06 1.06l.544.544A3.001 3.001 0 008.479 15H4.25A2.25 2.25 0 012 12.75v-8.5zm1.5 0a.75.75 0 01.75-.75h11.5a.75.75 0 01.75.75v8.5a.75.75 0 01-.75.75H4.25a.75.75 0 01-.75-.75v-8.5z" clip-rule="evenodd"/></svg>`
       }
     ]
   },
   {
     title: '文件工具',
+    zone: ZONE_CORE,
     items: [
       { 
         title: 'Read', 
@@ -197,6 +205,7 @@ const docGroups: DocGroup[] = [
   },
   {
     title: '网络工具',
+    zone: ZONE_CORE,
     items: [
       { 
         title: 'WebFetch', 
@@ -218,6 +227,7 @@ const docGroups: DocGroup[] = [
   },
   {
     title: '搜索工具',
+    zone: ZONE_CORE,
     items: [
       { 
         title: 'BaiduSearch', 
@@ -263,6 +273,7 @@ const docGroups: DocGroup[] = [
   },
   {
     title: '资料检索',
+    zone: ZONE_CORE,
     items: [
       { 
         title: 'Ragflow', 
@@ -276,6 +287,7 @@ const docGroups: DocGroup[] = [
   },
   {
     title: '更多内容',
+    zone: ZONE_CORE,
     items: [
       { 
         title: '常见问题', 
@@ -292,15 +304,90 @@ const docGroups: DocGroup[] = [
         icon: `<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-11.25a.75.75 0 00-1.5 0v2.5h-2.5a.75.75 0 000 1.5h2.5v2.5a.75.75 0 001.5 0v-2.5h2.5a.75.75 0 000-1.5h-2.5v-2.5z" clip-rule="evenodd"/></svg>`
       },
     ]
+  },
+  {
+    title: '快速开始',
+    zone: ZONE_PRODUCT,
+    items: [
+      {
+        title: '快速开始',
+        description: 'Qualia Code 安装配置与四种形态启动',
+        path: '/qc/docs/start',
+        file: 'qc-start.md',
+        icon: `<svg viewBox="0 0 20 20" fill="currentColor"><path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z"/><path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z"/></svg>`,
+        badge: '产品'
+      }
+    ]
+  },
+  {
+    title: '使用指南',
+    zone: ZONE_PRODUCT,
+    items: [
+      {
+        title: 'Web界面',
+        description: '三栏 Web IDE 与管理界面',
+        path: '/qc/docs/web',
+        file: 'qc-web.md',
+        icon: `<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2 4.25A2.25 2.25 0 014.25 2h11.5A2.25 2.25 0 0118 4.25v8.5A2.25 2.25 0 0115.75 15h-3.105a3.001 3.001 0 001.663-.996l.544-.544a.75.75 0 00-1.06-1.06l-.545.544A1.5 1.5 0 0110.645 13.5H9.354a1.5 1.5 0 01-1.473-1.118l-.545-.544a.75.75 0 10-1.06 1.06l.544.544A3.001 3.001 0 008.479 15H4.25A2.25 2.25 0 012 12.75v-8.5zm1.5 0a.75.75 0 01.75-.75h11.5a.75.75 0 01.75.75v8.5a.75.75 0 01-.75.75H4.25a.75.75 0 01-.75-.75v-8.5z" clip-rule="evenodd"/></svg>`
+      },
+      {
+        title: 'TUI终端',
+        description: 'TUI 形态与斜杠命令',
+        path: '/qc/docs/tui',
+        file: 'tui.md',
+        icon: `<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3.25 3A2.25 2.25 0 001 5.25v9.5A2.25 2.25 0 003.25 17h13.5A2.25 2.25 0 0019 14.75v-9.5A2.25 2.25 0 0016.75 3H3.25zm.97 3.72a.75.75 0 011.06 0l2.25 2.25a.75.75 0 010 1.06l-2.25 2.25a.75.75 0 11-1.06-1.06L6.94 10 4.22 7.28a.75.75 0 010-1.06zM9 8.25a.75.75 0 000 1.5h4a.75.75 0 000-1.5H9z" clip-rule="evenodd"/></svg>`
+      },
+      {
+        title: 'CLI交互',
+        description: '经典命令行 REPL',
+        path: '/qc/docs/cli',
+        file: 'qc-cli.md',
+        icon: `<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6.28 5.22a.75.75 0 010 1.06L2.56 10l3.72 3.72a.75.75 0 11-1.06 1.06L.97 10.53a.75.75 0 010-1.06l4.25-4.25a.75.75 0 011.06 0zm7.44 0a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 11-1.06-1.06L17.44 10l-3.72-3.72a.75.75 0 010-1.06zM11.377 2.011a.75.75 0 01.612.867l-2 12a.75.75 0 01-1.478-.243l2-12a.75.75 0 01.866-.624z" clip-rule="evenodd"/></svg>`
+      },
+      {
+        title: '桌面应用',
+        description: '打包与桌面壳',
+        path: '/qc/docs/desktop',
+        file: 'qc-desktop.md',
+        icon: `<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2 5.25c0-.966.784-1.75 1.75-1.75h12.5c.966 0 1.75.784 1.75 1.75v6.5a1.75 1.75 0 01-1.75 1.75H3.75A1.75 1.75 0 012 11.75v-6.5zm1.75-.25a.25.25 0 00-.25.25v6.5c0 .138.112.25.25.25h12.5a.25.25 0 00.25-.25v-6.5a.25.25 0 00-.25-.25H3.75zM3 15.25a.75.75 0 01.75-.75h12.5a.75.75 0 010 1.5H3.75a.75.75 0 01-.75-.75z" clip-rule="evenodd"/></svg>`
+      }
+    ]
+  },
+  {
+    title: '配置参考',
+    zone: ZONE_PRODUCT,
+    items: [
+      {
+        title: '配置文件',
+        description: 'config.json 与数据目录布局',
+        path: '/qc/docs/config',
+        file: 'qc-config.md',
+        icon: `<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.34 1.632A.75.75 0 018.988 1h2.024a.75.75 0 01.648.682l.18 1.834c.24.092.473.2.698.325l1.438-1.153a.75.75 0 01.99.073l1.43 1.43a.75.75 0 01.073.99l-1.153 1.437c.126.226.233.46.325.699l1.834.179a.75.75 0 01.682.648v2.024a.75.75 0 01-.682.648l-1.834.18a6.84 6.84 0 01-.325.698l1.153 1.438a.75.75 0 01-.073.99l-1.43 1.43a.75.75 0 01-.99.073l-1.437-1.153a6.847 6.847 0 01-.699.325l-.179 1.834a.75.75 0 01-.648.682H8.988a.75.75 0 01-.648-.682l-.18-1.834a6.846 6.846 0 01-.698-.325l-1.438 1.153a.75.75 0 01-.99-.073l-1.43-1.43a.75.75 0 01-.073-.99l1.153-1.437a6.846 6.846 0 01-.325-.698l-1.834-.18a.75.75 0 01-.682-.648V8.988a.75.75 0 01.682-.648l1.834-.18c.092-.24.2-.473.325-.698L3.427 6.025a.75.75 0 01.073-.99l1.43-1.43a.75.75 0 01.99-.073l1.437 1.153c.226-.126.46-.233.699-.325l.179-1.834zM10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" clip-rule="evenodd"/></svg>`
+      }
+    ]
   }
 ]
 
-// Flatten all docs for prev/next navigation
-const docNav = docGroups.flatMap(group => group.items)
+// 产品文档模式：/qc/docs/* 只显 QUALIA CODE 产品区；/docs/* 为框架教程区
+const isQcDocs = computed(() => route.path.startsWith('/qc/docs'))
+const activeGroups = computed(() =>
+  isQcDocs.value
+    ? docGroups.filter(group => group.zone === ZONE_PRODUCT)
+    : docGroups.filter(group => group.zone !== ZONE_PRODUCT)
+)
 
-const currentIndex = computed(() => docNav.findIndex(d => d.path === route.path || d.path === `/docs/${route.params.docId}`))
-const prevDoc = computed(() => currentIndex.value > 0 ? docNav[currentIndex.value - 1] : null)
-const nextDoc = computed(() => currentIndex.value < docNav.length - 1 ? docNav[currentIndex.value + 1] : null)
+// Flatten all docs for prev/next navigation
+const docNav = computed(() => activeGroups.value.flatMap(group => group.items))
+
+// 分区渲染：zone 变化处注入分区标签（QUALIA CORE 框架教程 / QUALIA CODE 产品文档）
+const renderGroups = computed(() => activeGroups.value.map((group, i) => ({
+  ...group,
+  zoneHeader: group.zone && (i === 0 || activeGroups.value[i - 1].zone !== group.zone) ? group.zone : ''
+})))
+
+const currentIndex = computed(() => docNav.value.findIndex(d => d.path === route.path || d.path === `/docs/${route.params.docId}`))
+const prevDoc = computed(() => currentIndex.value > 0 ? docNav.value[currentIndex.value - 1] : null)
+const nextDoc = computed(() => currentIndex.value < docNav.value.length - 1 ? docNav.value[currentIndex.value + 1] : null)
 
 const loadDocument = async (docPath: string) => {
   loading.value = true
@@ -308,7 +395,7 @@ const loadDocument = async (docPath: string) => {
   headings.value = []
   
   try {
-    const docItem = docNav.find(d => d.path === docPath)
+    const docItem = docNav.value.find(d => d.path === docPath)
     const mdFile = docItem?.file || 'DOCS.md'
     
     const base = import.meta.env.BASE_URL || '/'
@@ -365,7 +452,7 @@ const scrollToHeading = (id: string) => {
 watch(
   () => route.path,
   (newPath) => {
-    if (newPath.startsWith('/docs/')) {
+    if (newPath.startsWith('/docs/') || newPath.startsWith('/qc/docs/')) {
       loadDocument(newPath)
     }
   },
@@ -377,7 +464,7 @@ onMounted(() => {
     isVisible.value = true
   }, 100)
   
-  if (route.path.startsWith('/docs/')) {
+  if (route.path.startsWith('/docs/') || route.path.startsWith('/qc/docs/')) {
     loadDocument(route.path)
   }
 })
@@ -421,9 +508,10 @@ onMounted(() => {
             <svg viewBox="0 0 20 20" fill="currentColor">
               <path d="M3 3.5A1.5 1.5 0 014.5 2h6.879a1.5 1.5 0 011.06.44l4.122 4.12A1.5 1.5 0 0117 7.622V16.5a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 013 16.5v-13z"/>
             </svg>
-            教程导航
+            {{ isQcDocs ? 'qualia-code 文档' : '教程导航' }}
           </h3>
-          <div v-for="group in docGroups" :key="group.title" class="sidebar-group">
+          <div v-for="group in renderGroups" :key="group.title" class="sidebar-group">
+            <div v-if="group.zoneHeader" class="zone-tag">{{ group.zoneHeader }}</div>
             <div class="group-title">{{ group.title }}</div>
             <nav class="sidebar-nav">
               <router-link 
@@ -487,7 +575,7 @@ onMounted(() => {
               <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd"/>
             </svg>
           </span>
-          <span class="breadcrumb-current">教程</span>
+          <span class="breadcrumb-current">{{ isQcDocs ? 'qualia-code 文档' : '教程' }}</span>
         </nav>
 
         <!-- Document Header -->
@@ -688,6 +776,17 @@ onMounted(() => {
 
 .sidebar-group { margin-bottom: 4px; }
 
+.zone-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--green);
+  padding: 16px 16px 0;
+  white-space: nowrap;
+}
+.sidebar-group:first-child .zone-tag {
+  padding-top: 4px;
+}
 .group-title {
   font-family: var(--font-mono);
   font-size: 11px;

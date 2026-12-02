@@ -25,10 +25,10 @@ const usecases = [
         <div class="sec-tag">QUALIA CODE <span>· 附录 A</span></div>
         <h1 class="qc-title">开源 AI 编码助手，<br><em>本地运行。</em></h1>
         <p class="qc-sub">
-          用自然语言描述需求，Qualia Code 自动拆解任务、调用工具、审查变更——整个工作流在你的机器上完成，没有云端账号，没有数据上传。
+          用自然语言描述需求，Qualia Code 自动拆解任务、调用工具、审查变更——整个工作流在你的机器上完成，没有云端账号，没有数据上传。提供 Web、桌面、TUI 与 CLI 四种形态，会话与配置四端互通。
         </p>
         <div class="hero-actions">
-          <router-link class="btn btn-primary" to="/docs/qualia-docs">快速开始 →</router-link>
+          <router-link class="btn btn-primary" to="/qc/docs/start">快速开始 →</router-link>
           <a
             class="btn btn-ghost"
             href="https://github.com/lunar-landing/qualia"

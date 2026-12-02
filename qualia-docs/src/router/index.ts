@@ -22,6 +22,15 @@ const router = createRouter({
       component: DocView
     },
     {
+      path: '/qc/docs/:docId',
+      name: 'qc-doc',
+      component: DocView
+    },
+    {
+      path: '/docs/tui',
+      redirect: '/qc/docs/tui'
+    },
+    {
       path: '/docs',
       redirect: '/docs/qualia-docs'
     }

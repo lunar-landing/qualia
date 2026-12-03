@@ -89,7 +89,7 @@ public class TuiApp {
     // ===== 欢迎框（Claude Code 式圆角框） =====
 
     private void printWelcome() {
-        String cwd = workspacePath.toAbsolutePath().toString();
+        String workspace = workspacePath.toAbsolutePath().toString();
         String[] art = {
                 " ██████╗ ██╗   ██╗ █████╗ ██╗     ██╗ █████╗ ",
                 "██╔═══██╗██║   ██║██╔══██╗██║     ██║██╔══██╗",
@@ -106,7 +106,7 @@ public class TuiApp {
         println(" " + ACCENT + "QUALIA CODE · TUI" + RESET + DIM + " ── "
                 + serve.agentTools().size() + " tools · " + modelName + RESET);
         println("");
-        println(DIM + " cwd: " + cwd + RESET);
+        println(DIM + " workspace: " + workspace + RESET);
         println("");
     }
 
@@ -144,18 +144,32 @@ public class TuiApp {
                 continue;
             }
             if (sessionId == null) {
-                sessionId = serve.createSession(null);
+                sessionId = ensureSession(null);
             }
             runTurn(input);
         }
         println(DIM + "会话与记忆已落盘，再见。" + RESET);
     }
 
+    /**
+     * 新建会话并绑定启动目录为工作空间根（绑定须在首条消息前，产生对话后锁定）。
+     * 绑定失败不阻断使用——会话回退为派生沙箱语义，与旧行为一致。
+     */
+    private String ensureSession(String title) {
+        String sid = serve.createSession(title);
+        try {
+            serve.bindSession(sid, workspacePath.toAbsolutePath().toString());
+        } catch (Exception e) {
+            println(DIM + "工作空间绑定失败（回退默认沙箱）：" + e.getMessage() + RESET);
+        }
+        return sid;
+    }
+
     // ===== 单轮（✻ 思考中 → 流式渲染 → 用量行） =====
 
     private void runTurn(String input) {
         if (sessionId == null) {
-            sessionId = serve.createSession(null);
+            sessionId = ensureSession(null);
         }
         renderDelta = 0;
         toolOutputPending = false;
@@ -363,7 +377,7 @@ public class TuiApp {
         switch (cmd) {
             case "/help", "/?" -> printHelp();
             case "/new" -> {
-                sessionId = serve.createSession(arg.isEmpty() ? null : arg);
+                sessionId = ensureSession(arg.isEmpty() ? null : arg);
                 println(DIM + "新会话：" + sessionId + RESET);
             }
             case "/sessions" -> {

@@ -59,6 +59,13 @@ public class ServeClient {
         return res.getString("id");
     }
 
+    /** 绑定会话工作空间（POST /api/chat/sessions/{id}/bind，body {"workspace": path}）；须在首条消息前调用，有对话后锁定 */
+    public void bindSession(String sessionId, String workspace) {
+        JSONObject body = new JSONObject();
+        body.put("workspace", workspace);
+        post("/api/chat/sessions/" + sessionId + "/bind", body);
+    }
+
     /** 当前模型名（GET /api/config/model → name） */
     public String currentModelName() {
         JSONObject res = JSON.parseObject(get("/api/config/model"));

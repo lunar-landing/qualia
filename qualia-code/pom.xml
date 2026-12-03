@@ -8,7 +8,7 @@
     <version>${revision}</version>
 
     <name>qualia-code-project</name>
-    <description>Qualia Code - AI 编码助手（Web / CLI / 桌面三形态），构建在 qualia-core 之上</description>
+    <description>Qualia Code - AI 编码助手（serve / TUI / CLI / 桌面四形态），构建在 qualia-core 之上</description>
     <packaging>pom</packaging>
 
     <properties>

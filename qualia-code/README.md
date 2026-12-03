@@ -19,12 +19,12 @@
 
 ## 🌟 项目简介
 
-Qualia Code 是一个**不依赖云端账号、不上传数据**的 AI 编码助手。一次构建产出 **Web / CLI / 桌面**三种形态，共享同一后端与本地配置；对话、会话、记忆、知识库全部落在 `~/.qualia/code/`，纯本地存储。
+Qualia Code 是一个**不依赖云端账号、不上传数据**的 AI 编码助手。一次构建产出 **serve（Web 界面）/ TUI / CLI / 桌面**四种形态，共享同一 serve 常驻服务与本地配置；对话、会话、记忆、知识库全部落在 `~/.qualia/code/`，纯本地存储。
 
 - 🎈 **数据不出本机** —— 配置、会话、记忆与知识库均在本地文件系统，无云端账号依赖。
-- 🎈 **模型自由接入** —— 内置 DashScope / OpenAI / Claude / DeepSeek 等协议适配，支持自定义 baseUrl，可对接任意兼容服务。
+- 🎈 **模型自由接入** —— 内置 DashScope / OpenAI / DeepSeek / 智谱 / MiMo 等 OpenAI 兼容协议适配，支持自定义 baseUrl，可对接任意兼容服务。
 - 🎈 **能力可扩展** —— 内置工具 + 技能市场 + MCP 服务器接入三层扩展。
-- 🎈 **三形态一体** —— Web 页面、终端 REPL、桌面应用共用一份构建产物与配置。
+- 🎈 **四形态一体** —— serve（Web 界面）、TUI 终端、CLI REPL、桌面应用共用一份构建产物与配置，会话与记忆四端互通。
 
 ## 🌈 核心特性
 
@@ -169,28 +169,30 @@ npm run dev          # 端口 5273，/api 代理到本机后端，默认 http://
 
 ## 🏗️ 架构
 
-三种形态共享同一个 Spring Boot 后端：Web 与桌面通过 REST API + SSE 流式对话交互，CLI 在进程内直接驱动 Agent。
+四种形态都是 serve 常驻服务的客户端，共享同一个 Spring Boot 后端：serve（Web 界面）与桌面通过 REST API + SSE 流式对话交互，TUI / CLI 作为终端客户端接入（serve 未运行时自动拉起，退出终端入口不停服务）。
 
 ```mermaid
 flowchart LR
-    subgraph forms["三种形态"]
+    subgraph forms["四种形态（serve 客户端）"]
         direction TB
         Web["Web UI<br/>Vue 3"]
+        TUI["TUI<br/>JLine"]
         CLI["CLI<br/>picocli"]
         Desktop["桌面<br/>SWT + WebView"]
     end
 
-    subgraph backend["qualia-code 后端（Spring Boot）"]
+    subgraph backend["serve 常驻服务（Spring Boot）"]
         API["REST API + SSE"]
         Agent["Agent 编排"]
         Tools["内置工具<br/>文件 / 检索 / 终端 / 网页 / 资料 / 记忆"]
     end
 
-    LLM["大模型服务<br/>DashScope / OpenAI / Claude / DeepSeek"]
+    LLM["大模型服务<br/>DashScope / OpenAI / DeepSeek / 智谱 / MiMo"]
     MCP["外部 MCP 服务器"]
 
     Web --> API
     Desktop --> API
+    TUI --> API
     CLI --> Agent
     API --> Agent
     Agent --> Tools

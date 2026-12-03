@@ -68,6 +68,12 @@
                 </exclusion>
             </exclusions>
         </dependency>
+
+        <!-- 日志后端：排除 starter-logging 后 SLF4J 会落 NOP（框架日志全丢），用 slf4j-simple 落 stdout -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

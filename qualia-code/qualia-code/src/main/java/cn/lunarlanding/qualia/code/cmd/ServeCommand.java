@@ -9,10 +9,10 @@ import java.nio.file.Path;
 import java.util.concurrent.Callable;
 
 /**
- * 启动 Web 界面命令
+ * 启动 serve 常驻服务命令（服务本体：REST/SSE API + 页面 + 定时任务调度；web 为兼容别名）
  */
-@Command(name = "web", aliases = {"serve"}, description = "启动 Web 界面，提供可视化配置和问答")
-public class WebCommand implements Callable<Integer> {
+@Command(name = "serve", aliases = {"web"}, description = "启动 serve 常驻服务（REST/SSE API + 页面 + 定时任务调度）")
+public class ServeCommand implements Callable<Integer> {
 
     @Option(names = {"-w", "--workspace"}, description = "工作区路径（默认复用最近打开的工作区，无则在页面中选择）")
     private Path workspace;
@@ -26,7 +26,7 @@ public class WebCommand implements Callable<Integer> {
             // 未指定 -w 时静默复用最近仍存在的历史工作区；无历史则空启动，由页面强制选择
             Path workspacePath = workspace != null ? workspace : WorkspaceHistory.latestValid();
 
-            System.out.println("正在启动 Web 服务...");
+            System.out.println("正在启动 serve 服务...");
             System.out.println("Workspace: " + (workspacePath != null ? workspacePath.toAbsolutePath().toString() : "未指定（请在页面中选择）"));
             System.out.println("端口: " + port);
             System.out.println();
@@ -36,7 +36,7 @@ public class WebCommand implements Callable<Integer> {
             
             return 0;
         } catch (Exception e) {
-            System.err.println("启动 Web 服务失败: " + e.getMessage());
+            System.err.println("启动 serve 服务失败: " + e.getMessage());
             e.printStackTrace();
             return 1;
         }

@@ -27,10 +27,10 @@ java -jar qualia-code/target/qualia-code-0.2.0.jar init
 
 ## 2. 选择形态启动
 
-**Web**（默认端口 9090，主 jar 无参数默认即 Web）：
+**serve（Web 界面）**（默认端口 9090，主 jar 无参数默认即 serve 模式）：
 
 ```bash
-java -jar qualia-code/target/qualia-code-0.2.0.jar web
+java -jar qualia-code/target/qualia-code-0.2.0.jar
 ```
 
 浏览器打开 `http://localhost:9090`，即得到完整的 Web IDE 体验。
@@ -47,4 +47,4 @@ java -jar qualia-code/target/qualia-code-0.2.0.jar --tui
 
 ## serve 常驻服务
 
-serve 是常驻服务本体（REST/SSE API + 页面 + 定时任务调度），Web / TUI / CLI 都是其客户端入口。TUI / CLI 首次启动若 serve 未运行会自动拉起（默认 `localhost:9090`，日志 `~/.qualia/code/serve.log`）；退出终端入口不停服务。需要无头部署时用 `web`/`serve` 子命令显式启动。
+serve 是常驻服务本体（REST/SSE API + 页面 + 定时任务调度），Web / TUI / CLI 都是其客户端入口。TUI / CLI 首次启动若 serve 未运行会自动拉起（默认 `localhost:9090`，日志 `~/.qualia/code/serve.log`）；退出终端入口不停服务。需要无头部署时用 `serve` 子命令（别名 `web`）显式启动。

@@ -4,15 +4,7 @@
 
 ---
 
-## [0.3.1] - 2026-12-02
-
-### qualia-docs
-
-#### 修复
-
-- **仓库 README 对齐真实能力**：修正「Claude 协议适配」的不实表述（实际为 DashScope / OpenAI / DeepSeek / 智谱 / MiMo 等 OpenAI 兼容适配），形态表述更新为 serve / TUI / CLI / 桌面四种形态——此前模型阅读项目 README 介绍项目时会复述失实信息（四形态全流程测试实测复现）。
-
-## [0.3.0] - 2026-12-01
+## [0.3.0] - 未发布
 
 ### qualia-core
 
@@ -35,6 +27,10 @@
 #### 变更
 
 - **教程示例对齐真实 API**：快速入门与 FAQ 的示例代码修正为可编译的真实 API——`DashscopeChatModel` 改单参构造并经 `modelName()` 指定模型；记忆示例改用 `MemMemory`（移除不存在的 `SessionMemory`）；工具注册改用 `@AsFunctionTool` / `@AsParameter` 注解加 `addTools()`（移除不存在的 `FunctionTool.builder()` 链式构建）；README 的 `registerToolsFrom` 修正为 `addTools()`；记忆持久化表述由「SQLite」修正为「JSON / MySQL」；Maven 版本要求由 3.6+ 提升至 3.8+。
+
+#### 修复
+
+- **仓库 README 对齐真实能力**：修正「Claude 协议适配」的不实表述（实际为 DashScope / OpenAI / DeepSeek / 智谱 / MiMo 等 OpenAI 兼容适配），形态表述更新为 serve / TUI / CLI / 桌面四种形态——此前模型阅读项目 README 介绍项目时会复述失实信息（四形态全流程测试实测复现）。
 
 ## [0.2.0] - 2026-10-29
 

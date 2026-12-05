@@ -39,7 +39,7 @@
 
     <properties>
 
-        <revision>0.2.0</revision>
+        <revision>0.3.0</revision>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <java.version>17</java.version>
         <maven.compiler.source>17</maven.compiler.source>

@@ -25,7 +25,7 @@ import java.util.concurrent.Callable;
 public class CodeAgentCli implements Callable<Integer> {
 
     /** 与根 POM 的 <revision> 保持一致（升版两处同步改） */
-    public static final String VERSION = "0.2.0";
+    public static final String VERSION = "0.3.0";
 
     @Option(names = {"-w", "--workspace"}, description = "工作区路径（CLI 模式默认当前目录，serve 模式默认复用最近打开的工作区）")
     private Path workspace;

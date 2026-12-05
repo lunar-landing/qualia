@@ -22,5 +22,5 @@ npm run lint
 
 - 页面正文为纯 Markdown，集中在 `public/docs/`：框架教程用原名（`react-agent.md` 等），Qualia Code 产品文档加 `qc-` 前缀（`qc-start.md`、`qc-web.md` 等，`tui.md` 除外）；
 - 左侧菜单、面包屑与上一篇/下一篇由 `src/views/DocView.vue` 的 `docGroups` 维护（按 `zone` 分区过滤），新增页面需要同时添加 md 文件与菜单条目；
-- 更新日志：`public/docs/CHANGELOG.md`，条目按模块（qualia-code / qualia-core / qualia-docs）归组，两个分区的菜单各有一个入口指向同一份文件；
+- 更新日志按分区拆分：教程区用 `public/docs/CHANGELOG.md`（qualia-core / qualia-docs 条目），产品区用 `public/docs/qc-changelog.md`（qualia-code 条目），两个分区菜单各有一个入口；
 - 路由定义见 `src/router/index.ts`；markdown 渲染（含代码高亮与 TOC 锚点）见 `src/composables/useMarkdown.js`。

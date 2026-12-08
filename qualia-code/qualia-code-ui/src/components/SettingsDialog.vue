@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { getAgentMd, getConfig, listTools, saveAgentMd } from '@/api/config'
+import { getAgentMd, getConfig, listProviderModels, listTools, saveAgentMd } from '@/api/config'
 import { renderMarkdown } from '@/utils/markdown'
 import { useConfigStore } from '@/stores/config'
 import { useTheme } from '@/composables/theme'
@@ -24,17 +24,16 @@ const MODEL_TYPES: { id: ModelType; label: string }[] = [
   { id: 'pay-as-you-go', label: 'settings.typePayAsYouGo' },
   { id: 'token-plan', label: 'settings.typeTokenPlan' },
 ]
-const MODEL_PRESETS: Record<string, { label: string; models: string[]; types: ModelType[]; baseUrls: Partial<Record<ModelType, string>> }> = {
+const MODEL_PRESETS: Record<string, { label: string; types: ModelType[]; baseUrls: Partial<Record<ModelType, string>> }> = {
   dashscope: {
     label: 'settings.presetDashscope',
-    models: ['qwen3.7-plus', 'qwen-max-latest', 'qwen-plus-latest', 'qwen3-coder-plus'],
     types: ['pay-as-you-go'],
     baseUrls: { 'pay-as-you-go': 'https://dashscope.aliyuncs.com/compatible-mode/v1' },
   },
-  deepseek: { label: 'settings.presetDeepSeek', models: ['deepseek-chat', 'deepseek-reasoner'], types: ['pay-as-you-go'], baseUrls: { 'pay-as-you-go': 'https://api.deepseek.com/v1' } },
-  xiaomi: { label: 'settings.presetXiaomi', models: ['MiMo'], types: ['pay-as-you-go', 'token-plan'], baseUrls: { 'pay-as-you-go': 'https://api.xiaomimimo.com/v1', 'token-plan': 'https://token-plan-cn.xiaomimimo.com/v1' } },
-  zhipu: { label: 'settings.presetZhipu', models: ['glm-4.6', 'glm-4.5', 'glm-4.5-air'], types: ['pay-as-you-go', 'token-plan'], baseUrls: { 'pay-as-you-go': 'https://open.bigmodel.cn/api/paas/v4', 'token-plan': 'https://open.bigmodel.cn/api/coding/paas/v4' } },
-  openai: { label: 'settings.presetOpenAI', models: ['gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo'], types: ['pay-as-you-go'], baseUrls: { 'pay-as-you-go': 'https://api.openai.com/v1' } },
+  deepseek: { label: 'settings.presetDeepSeek', types: ['pay-as-you-go'], baseUrls: { 'pay-as-you-go': 'https://api.deepseek.com/v1' } },
+  xiaomi: { label: 'settings.presetXiaomi', types: ['pay-as-you-go', 'token-plan'], baseUrls: { 'pay-as-you-go': 'https://api.xiaomimimo.com/v1', 'token-plan': 'https://token-plan-cn.xiaomimimo.com/v1' } },
+  zhipu: { label: 'settings.presetZhipu', types: ['pay-as-you-go', 'token-plan'], baseUrls: { 'pay-as-you-go': 'https://open.bigmodel.cn/api/paas/v4', 'token-plan': 'https://open.bigmodel.cn/api/coding/paas/v4' } },
+  openai: { label: 'settings.presetOpenAI', types: ['pay-as-you-go'], baseUrls: { 'pay-as-you-go': 'https://api.openai.com/v1' } },
 }
 const TRANSPORTS: McpTransport[] = ['streamable-http', 'http-sse', 'stdio']
 const PROVIDER_DOT_CLASS: Record<string, string> = {
@@ -225,31 +224,146 @@ const dlgKeyVisible = ref(false)
 const dlgErr = ref(false)
 const providerOpen = ref(false)
 const providerCustom = ref(false) // true = 厂商自由输入模式（自定义端点/新厂商）
+const manualModelId = ref(false)
+const modelPicker = ref<HTMLElement | null>(null)
+const modelList = ref<HTMLElement | null>(null)
+const modelOpen = ref(false)
+const modelActiveIndex = ref(0)
+const modelListAbove = ref(false)
+const modelListHeight = ref(260)
+const providerModels = ref<string[]>([])
+const modelCatalogStatus = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
+let modelCatalogRequest: AbortController | undefined
 let errTimer: number | undefined
 
 const providerIds = computed(() => Object.keys(MODEL_PRESETS))
 const allowedTypes = computed<ModelType[] | null>(() => MODEL_PRESETS[editDraft.value?.provider ?? '']?.types ?? null)
-const modelOptions = computed(() => MODEL_PRESETS[editDraft.value?.provider ?? '']?.models ?? [])
+const modelOptions = computed(() => {
+  const model = editDraft.value?.model
+  const ids = model && !providerModels.value.includes(model) ? [model, ...providerModels.value] : providerModels.value
+  return ['', ...ids]
+})
+const canFetchModels = computed(() =>
+  Boolean(editDraft.value?.apiKey?.trim() && (!providerCustom.value || editDraft.value.baseUrl?.trim())),
+)
 // 预设厂商按服务类型对应的系统默认端点（与后端各 ChatModel 实现对齐，仅展示）
 const presetBaseUrl = computed(() => MODEL_PRESETS[editDraft.value?.provider ?? '']?.baseUrls?.[editDraft.value?.type ?? 'pay-as-you-go'] ?? '')
 const dlgSaveText = computed(() => (dlgErr.value ? t('settings.nameRequired') : t('common.save')))
 
+function closeModelPicker() {
+  modelOpen.value = false
+}
+
+function openModelPicker() {
+  const picker = modelPicker.value
+  const dialog = picker?.closest('.model-edit-dialog')
+  if (!picker || !dialog) return
+
+  const trigger = picker.getBoundingClientRect()
+  const bounds = dialog.getBoundingClientRect()
+  const below = bounds.bottom - trigger.bottom - 8
+  const above = trigger.top - bounds.top - 8
+  modelListAbove.value = below < 160 && above > below
+  modelListHeight.value = Math.min(260, modelListAbove.value ? above : below)
+  providerOpen.value = false
+  modelOpen.value = true
+}
+
+function selectModelId(id: string) {
+  if (editDraft.value) editDraft.value.model = id
+  closeModelPicker()
+}
+
+function onModelPickerKey(event: KeyboardEvent) {
+  const key = event.key
+  if (!modelOpen.value) {
+    if (key === 'ArrowDown' || key === 'ArrowUp') {
+      event.preventDefault()
+      openModelPicker()
+    }
+    return
+  }
+
+  if (key === 'Escape') {
+    event.preventDefault()
+    event.stopPropagation()
+    closeModelPicker()
+  } else if (key === 'Enter' || key === ' ') {
+    event.preventDefault()
+    selectModelId(modelOptions.value[modelActiveIndex.value] ?? '')
+  } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key)) {
+    event.preventDefault()
+    const last = modelOptions.value.length - 1
+    const step = key === 'ArrowDown' ? 1 : -1
+    modelActiveIndex.value = key === 'Home' ? 0 : key === 'End' ? last
+      : Math.max(0, Math.min(last, modelActiveIndex.value + step))
+  }
+}
+
+watch([modelOpen, modelOptions], ([open, options]) => {
+  if (open) modelActiveIndex.value = Math.max(0, options.indexOf(editDraft.value?.model ?? ''))
+})
+
+watch([modelOpen, modelActiveIndex], async ([open, index]) => {
+  if (!open) return
+  await nextTick()
+  modelList.value?.children[index]?.scrollIntoView({ block: 'nearest' })
+})
+
+function resetModelCatalog() {
+  closeModelPicker()
+  modelCatalogRequest?.abort()
+  modelCatalogRequest = undefined
+  providerModels.value = []
+  modelCatalogStatus.value = 'idle'
+}
+
+watch(() => {
+  const draft = editDraft.value
+  return [draft?.provider, draft?.type, draft?.baseUrl, draft?.apiKey]
+}, resetModelCatalog, { flush: 'sync' })
+
+async function fetchModelCatalog() {
+  const draft = editDraft.value
+  if (!draft || !canFetchModels.value || modelCatalogStatus.value === 'loading') return
+  const request = new AbortController()
+  modelCatalogRequest = request
+  modelCatalogStatus.value = 'loading'
+  try {
+    const { models: ids } = await listProviderModels({
+      provider: draft.provider,
+      type: draft.type,
+      baseUrl: draft.baseUrl,
+      apiKey: draft.apiKey?.includes('****') ? undefined : draft.apiKey,
+      savedName: models.value[editIndex.value]?.name,
+    }, request.signal)
+    if (request.signal.aborted) return
+    providerModels.value = ids
+    modelCatalogStatus.value = 'ready'
+  } catch {
+    if (!request.signal.aborted) modelCatalogStatus.value = 'error'
+  } finally {
+    if (modelCatalogRequest === request) modelCatalogRequest = undefined
+  }
+}
+
 function openEditDialog(i: number) {
   editIndex.value = i
-  const firstModel = MODEL_PRESETS.dashscope?.models[0] ?? ''
   editDraft.value = i >= 0 && models.value[i]
     ? { ...models.value[i]! }
-    : { name: '', provider: 'dashscope', type: 'pay-as-you-go', model: firstModel, baseUrl: '', apiKey: '' }
+    : { name: '', provider: 'dashscope', type: 'pay-as-you-go', model: '', baseUrl: '', apiKey: '' }
   // 预设外厂商（历史自定义配置）回显为自由输入模式
   providerCustom.value = !providerIds.value.includes(editDraft.value.provider)
   dlgKeyVisible.value = false
   providerOpen.value = false
+  manualModelId.value = false
+  if (i >= 0) void fetchModelCatalog()
 }
 function closeEditDialog() {
   editDraft.value = null
   providerOpen.value = false
 }
-/** 切换厂商：自定义项进入自由输入模式；预设厂商回显首个常用模型，类型越界时归一化 */
+/** 切换厂商后清除上一家服务的模型标识和密钥。 */
 function selectProvider(pid: string) {
   const d = editDraft.value
   if (!d) return
@@ -259,11 +373,13 @@ function selectProvider(pid: string) {
     return
   }
   providerCustom.value = false
+  if (pid === d.provider) return
   d.provider = pid
   // 预设厂商 baseUrl 由系统托管，丢弃自定义模式下误输入的值
   d.baseUrl = ''
   const p = MODEL_PRESETS[pid]
-  d.model = p && p.models.length ? p.models[0]! : ''
+  d.model = ''
+  d.apiKey = ''
   if (p && p.types && !p.types.includes(d.type)) d.type = p.types[0]!
 }
 function saveEditDialog() {
@@ -550,7 +666,9 @@ function onDocKey(e: KeyboardEvent) {
   emit('close')
 }
 function onDocClick(e: MouseEvent) {
-  if (!(e.target as HTMLElement | null)?.closest('.custom-select')) {
+  const target = e.target as HTMLElement | null
+  if (!modelPicker.value?.contains(target)) closeModelPicker()
+  if (!target?.closest('.custom-select')) {
     providerOpen.value = false
     mcpTpOpen.value = false
   }
@@ -558,10 +676,13 @@ function onDocClick(e: MouseEvent) {
 onMounted(() => {
   document.addEventListener('keydown', onDocKey)
   document.addEventListener('click', onDocClick)
+  window.addEventListener('resize', closeModelPicker)
 })
 onUnmounted(() => {
+  modelCatalogRequest?.abort()
   document.removeEventListener('keydown', onDocKey)
   document.removeEventListener('click', onDocClick)
+  window.removeEventListener('resize', closeModelPicker)
   window.clearTimeout(flashTimer)
   window.clearTimeout(errTimer)
   window.clearTimeout(mcpTimer)
@@ -920,11 +1041,56 @@ onUnmounted(() => {
               </div>
             </div>
             <div class="med-field">
-              <label>{{ t('settings.modelId') }}</label>
-              <input v-model="editDraft.model" class="mono" list="dlg-model-opts" :placeholder="t('settings.modelIdPlaceholder')" />
-              <datalist id="dlg-model-opts">
-                <option v-for="v in modelOptions" :key="v" :value="v"></option>
-              </datalist>
+              <label id="dlg-model-label" for="dlg-model-id">{{ t('settings.modelId') }}</label>
+              <input
+                v-if="manualModelId" id="dlg-model-id" v-model="editDraft.model" class="mono"
+                :placeholder="t('settings.modelIdPlaceholder')"
+              />
+              <div v-else ref="modelPicker" class="custom-select" :class="{ open: modelOpen }">
+                <button
+                  id="dlg-model-id" type="button" role="combobox" class="custom-select-trigger med-model-trigger"
+                  aria-labelledby="dlg-model-label" aria-controls="dlg-model-options"
+                  :aria-expanded="modelOpen"
+                  :aria-activedescendant="modelOpen ? `dlg-model-option-${modelActiveIndex}` : undefined"
+                  @click="modelOpen ? closeModelPicker() : openModelPicker()"
+                  @keydown="onModelPickerKey" @blur="closeModelPicker"
+                >
+                  <span class="trigger-text">{{ editDraft.model || t('settings.modelUseProviderDefault') }}</span>
+                  <i class="fas fa-chevron-down trigger-arrow" aria-hidden="true"></i>
+                </button>
+                <div
+                  id="dlg-model-options" ref="modelList" role="listbox" class="custom-select-dropdown med-model-dropdown"
+                  aria-labelledby="dlg-model-label" :class="{ above: modelListAbove }"
+                  :style="{ maxHeight: `${modelListHeight}px` }" @mousedown.prevent
+                >
+                  <div
+                    v-for="(id, i) in modelOptions" :id="`dlg-model-option-${i}`" :key="id" role="option"
+                    class="custom-option" :class="{ active: editDraft.model === id, 'keyboard-active': i === modelActiveIndex }"
+                    :aria-selected="editDraft.model === id" @click="selectModelId(id)"
+                  >
+                    <span class="option-text" :title="id">{{ id || t('settings.modelUseProviderDefault') }}</span>
+                    <i class="fas fa-check check-icon" aria-hidden="true"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="med-model-actions">
+                <button
+                  v-if="!manualModelId" type="button"
+                  :disabled="!canFetchModels || modelCatalogStatus === 'loading'"
+                  @click="fetchModelCatalog"
+                >
+                  {{ t('settings.modelListFetch') }}
+                </button>
+                <button type="button" @click="manualModelId = !manualModelId">
+                  {{ t(manualModelId ? 'settings.modelListPick' : 'settings.modelIdManual') }}
+                </button>
+              </div>
+              <span v-if="!manualModelId" class="med-model-status" role="status">
+                <template v-if="modelCatalogStatus === 'loading'">{{ t('settings.modelListLoading') }}</template>
+                <template v-else-if="modelCatalogStatus === 'error'">{{ t('settings.modelListError') }}</template>
+                <template v-else-if="modelCatalogStatus === 'ready' && !providerModels.length">{{ t('settings.modelListEmpty') }}</template>
+                <template v-else-if="!canFetchModels">{{ t('settings.modelListNeedsCredentials') }}</template>
+              </span>
             </div>
           </div>
           <div v-if="providerCustom" class="med-field">
@@ -932,7 +1098,7 @@ onUnmounted(() => {
             <input v-model="editDraft.baseUrl" class="mono" :placeholder="t('settings.baseUrlPlaceholder')" />
           </div>
           <div v-else class="med-baseurl-note">
-            <i class="fas fa-cog"></i> {{ t('settings.baseUrlNote') }}
+            <i class="fas fa-cog"></i> {{ t(editDraft.baseUrl ? 'settings.baseUrlConfigured' : 'settings.baseUrlNote') }}
             <span v-if="editDraft.baseUrl || presetBaseUrl" class="mono">{{ editDraft.baseUrl || presetBaseUrl }}</span>
           </div>
           <div class="med-field">
@@ -2085,6 +2251,7 @@ body:not(.light-theme) .settings-tab.active {
     display: flex;
     flex-direction: column;
     gap: 5px;
+    min-width: 0;
 }
 .med-field > label {
     font-size: 11px;
@@ -2120,6 +2287,56 @@ body:not(.light-theme) .settings-tab.active {
 }
 body.light-theme .med-field input:focus {
     box-shadow: 0 0 0 3px rgba(31, 35, 40, 0.1);
+}
+.med-model-trigger {
+    width: 100%;
+    font-family: inherit;
+    text-align: left;
+}
+.med-model-trigger:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+.med-model-dropdown {
+    overscroll-behavior: contain;
+}
+.med-model-dropdown.above {
+    top: auto;
+    bottom: calc(100% + 4px);
+}
+.med-model-dropdown .custom-option {
+    flex: 0 0 auto;
+}
+.med-model-dropdown .keyboard-active:not(.active) {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+.med-model-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+}
+.med-model-actions button {
+    padding: 2px 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    cursor: pointer;
+    font: inherit;
+    font-size: 11px;
+    text-decoration: underline;
+}
+.med-model-actions button:disabled {
+    color: var(--text-muted);
+    cursor: default;
+    text-decoration: none;
+}
+.med-model-status {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+.med-model-status:empty {
+    display: none;
 }
 .med-row {
     display: grid;

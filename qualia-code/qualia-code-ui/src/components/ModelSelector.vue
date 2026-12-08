@@ -34,7 +34,7 @@ function pick(name: string) {
 
 <template>
   <!-- 点击切换下拉，点击外部关闭（document 委托；自身 @click.stop 防误关） -->
-  <div class="model-selector" :class="{ open }" @click.stop="open = !open">
+  <div class="model-selector" :class="{ open }" :title="displayName" @click.stop="open = !open">
     <span class="model-icon"></span>
     <span class="model-name">{{ displayName }}</span>
     <i class="fas fa-chevron-down model-arrow"></i>

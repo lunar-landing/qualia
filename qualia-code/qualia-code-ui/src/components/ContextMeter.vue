@@ -34,6 +34,7 @@ const lit = computed(() => (props.info ? Math.max(1, Math.ceil((pct.value / 100)
         :class="{ on: i <= lit, hot: pct >= 80 }"
       ></span>
     </div>
+    <span class="input-extra-label">{{ t('input.contextUsage') }} {{ pct }}%</span>
     <div class="cg-tip">
       <div class="cg-tip-row cg-tip-strong">{{ t('input.ctxTurns', { n: info.turnCount }) }}</div>
       <div class="cg-tip-row">{{ t('input.ctxTotal', { n: fmtTokens(info.sessionTotalTokens) }) }}</div>

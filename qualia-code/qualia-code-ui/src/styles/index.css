@@ -330,6 +330,7 @@ body.light-theme .sidebar-brand i {
     display: flex;
     flex-direction: column;
     flex: 1;
+    min-width: 0;
     overflow: hidden;
     position: relative;
     /* 不透明面板底（body 同款深色）：盖住壳面色，聊天区保留深色调 */
@@ -1010,6 +1011,13 @@ body.light-theme .chat-area {
     box-shadow: var(--shadow-pop);
 }
 
+.chat-float-actions.workspace-overlay-trigger {
+    position: static;
+    align-self: flex-end;
+    flex: none;
+    margin: 12px 16px 0 0;
+}
+
 .chat-float-btn {
     width: 30px;
     height: 30px;
@@ -1039,15 +1047,16 @@ body.light-theme .chat-area {
 /* ===== steps panel ===== */
 .steps-panel {
     position: relative;
-    /* 默认固定 420px；拖拽后由内联 px 接管 */
-    width: 420px;
-    min-width: 420px;
+    --workspace-default-width: 420px;
+    width: clamp(var(--workspace-panel-min), var(--workspace-width, var(--workspace-default-width)),
+        calc(100% - var(--workspace-chat-min)));
+    flex-shrink: 0;
     background: var(--bg-sidebar);
     border-left: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    transition: width 0.3s, min-width 0.3s;
+    transition: width 0.3s;
 }
 .steps-panel.resizing {
     transition: none;
@@ -1063,17 +1072,20 @@ body.light-theme .chat-area {
     background: var(--bg-app);
 }
 /* 置于 .collapsed 之前，关闭优先（父容器已不含侧边栏，最大化即撑满内容层） */
-.steps-panel.maximized {
-    width: 100% !important;
-    min-width: 0 !important;
+.steps-panel.maximized,
+.steps-panel.narrow-overlay {
+    width: 100%;
     background: var(--bg-app);
 }
-.steps-panel.maximized .ws-resizer {
+.steps-panel.narrow-overlay {
+    transition: none;
+}
+.steps-panel.maximized .ws-resizer,
+.steps-panel.narrow-overlay .ws-resizer {
     display: none;
 }
 .steps-panel.collapsed {
-    width: 0 !important;
-    min-width: 0 !important;
+    width: 0;
     border-left: none;
 }
 /* 左边缘拖拽手柄 */
@@ -2014,6 +2026,7 @@ body.light-theme .welcome-hero .input-wrapper {
     width: 100%;
     max-width: 750px;
     margin: 0 auto;
+    container: composer / inline-size;
 }
 
 .input-wrapper {
@@ -2186,6 +2199,16 @@ body.light-theme .input-wrapper:focus-within {
     padding: 4px 9px 9px 11px;
 }
 
+.input-extra,
+.input-extra-tools {
+    display: contents;
+}
+
+.input-tools .input-more-btn,
+.input-extra-label {
+    display: none;
+}
+
 /* ===== 上下文信号条（ContextMeter）：工具行内 6 条垂直横线按占用比例自下而上点亮，
    与模型选择并列只读；hover 浮层给详细信息；占用 >80% 点亮条转警示色 ===== */
 .ctx-gauge {
@@ -2284,6 +2307,7 @@ body.light-theme .input-wrapper:focus-within {
     color: var(--accent-ink);
     width: 32px;
     height: 32px;
+    flex: none;
     /* 32px 方钮的 10px 圆角不在标尺上：归成 16 会接近圆形，保留字面值 */
     border-radius: 10px;
     font-size: 14px;
@@ -2500,6 +2524,8 @@ body.light-theme .input-tools .send-btn:active {
     position: relative;
     display: inline-flex;
     align-items: center;
+    flex: none;
+    white-space: nowrap;
     gap: 7px;
     padding: 6px 10px;
     border-radius: var(--radius-sm);
@@ -2589,6 +2615,7 @@ body.light-theme .input-tools .send-btn:active {
     flex-direction: column;
     gap: 1px;
     min-width: 0;
+    white-space: normal;
 }
 
 .mode-selector .item-name {
@@ -2840,6 +2867,7 @@ body.light-theme .input-tools .send-btn:active {
     position: relative;
     display: inline-flex;
     align-items: center;
+    min-width: 0;
     gap: 7px;
     cursor: pointer;
     padding: 6px 10px;
@@ -2868,6 +2896,7 @@ body.light-theme .input-tools .send-btn:active {
     font-size: 11.5px;
     color: var(--text-secondary);
     max-width: 120px;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2879,6 +2908,7 @@ body.light-theme .input-tools .send-btn:active {
 }
 
 .model-selector .model-arrow {
+    flex-shrink: 0;
     font-size: 8px;
     color: var(--text-muted);
     transition: transform 0.2s ease, color 0.15s ease;
@@ -2979,19 +3009,78 @@ body.light-theme .input-tools .send-btn:active {
     color: var(--text-secondary);
 }
 
+@container composer (max-width: 380px) {
+    .input-extra {
+        display: block;
+        position: relative;
+        flex: none;
+    }
+
+    .input-tools .input-more-btn {
+        display: flex;
+    }
+
+    .input-extra-tools {
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: 0;
+        z-index: var(--z-pop);
+        display: none;
+        flex-direction: column;
+        gap: 2px;
+        min-width: min(170px, calc(100cqi - 24px));
+        padding: 6px;
+        background: var(--bg-pop);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-pop);
+        backdrop-filter: blur(12px);
+    }
+
+    .input-extra-tools.open {
+        display: flex;
+    }
+
+    .input-extra-label {
+        display: inline;
+        font-size: 11.5px;
+        white-space: nowrap;
+    }
+
+    .input-extra-tools .bind-chip,
+    .input-extra-tools .tool-btn,
+    .input-extra-tools .ctx-gauge {
+        width: 100%;
+        gap: 8px;
+        padding-inline: 9px;
+        justify-content: flex-start;
+    }
+
+    .input-extra-tools .ctx-gauge {
+        color: var(--text-muted);
+    }
+
+    .input-extra-tools .bind-menu {
+        min-width: min(252px, calc(100cqi - 30px));
+        max-width: calc(100cqi - 30px);
+    }
+
+    .mode-selector .mode-dropdown {
+        min-width: min(236px, calc(100cqi - 56px));
+    }
+}
+
 /* ===== responsive ===== */
 /* 默认面板 420px 需要较宽视口：≤1366px 降一档、≤1024px 再降一档，避免挤死聊天区 */
 @media (max-width: 1366px) {
     .steps-panel {
-        width: 380px;
-        min-width: 380px;
+        --workspace-default-width: 380px;
     }
 }
 
 @media (max-width: 1024px) {
     .steps-panel {
-        width: 340px;
-        min-width: 340px;
+        --workspace-default-width: 340px;
     }
 }
 
@@ -3014,8 +3103,7 @@ body.light-theme .input-tools .send-btn:active {
         max-width: 100%;
     }
     .steps-panel {
-        width: 320px;
-        min-width: 320px;
+        --workspace-default-width: 320px;
     }
 }
 

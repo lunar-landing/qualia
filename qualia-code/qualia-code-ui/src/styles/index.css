@@ -3020,6 +3020,12 @@ body.light-theme .input-tools .send-btn:active {
         display: flex;
     }
 
+    .model-selector,
+    .mode-selector {
+        gap: 5px;
+        padding-inline: 6px;
+    }
+
     .input-extra-tools {
         position: absolute;
         bottom: calc(100% + 8px);

@@ -2189,7 +2189,6 @@ body.light-theme .input-wrapper:focus-within {
 /* ===== 上下文信号条（ContextMeter）：工具行内 6 条垂直横线按占用比例自下而上点亮，
    与模型选择并列只读；hover 浮层给详细信息；占用 >80% 点亮条转警示色 ===== */
 .ctx-gauge {
-    position: relative;
     display: flex;
     align-items: center;
     /* 上下 8px 让 hover 背景块与旁侧 30px 按钮同高，避免背景紧贴信号线显得局促 */
@@ -2228,11 +2227,14 @@ body.light-theme .input-wrapper:focus-within {
 
 .cg-tip {
     display: none;
+    /* 以输入框为定位基准，浮层放在输入框上方，避开主区左侧的裁剪边界。 */
     position: absolute;
-    right: 0;
+    left: 0;
     bottom: calc(100% + 10px);
-    z-index: 30;
-    min-width: 172px;
+    z-index: var(--z-float);
+    width: max-content;
+    min-width: min(172px, 100%);
+    max-width: 100%;
     padding: 9px 12px;
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
@@ -2243,7 +2245,7 @@ body.light-theme .input-wrapper:focus-within {
     font-size: 11px;
     line-height: 1.7;
     color: var(--text-secondary);
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 
 .ctx-gauge:hover .cg-tip {

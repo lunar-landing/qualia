@@ -6,7 +6,7 @@ export interface ModelConfig {
   type: ModelType
   model: string
   baseUrl?: string
-  /** GET 下发为掩码值（含 ****）；PUT 时空值或掩码值后端自动保留原配置 */
+  /** GET 下发掩码值。PUT 时服务地址未变且密钥为空或掩码值，保留已保存的密钥。 */
   apiKey?: string
 }
 

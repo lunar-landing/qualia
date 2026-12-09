@@ -5,6 +5,7 @@ import type {
   CurrentModel,
   MarketSkillInfo,
   McpServerConfig,
+  ModelConfig,
   SaveConfigResult,
   SkillDetail,
   SkillInfo,
@@ -24,6 +25,13 @@ export function updateConfig(patch: AppConfigPatch): Promise<SaveConfigResult> {
 
 export function getCurrentModel(): Promise<CurrentModel> {
   return http.get('/api/config/model')
+}
+
+export function listProviderModels(
+  draft: Pick<ModelConfig, 'provider' | 'type' | 'baseUrl' | 'apiKey'> & { savedName?: string },
+  signal: AbortSignal,
+): Promise<{ models: string[] }> {
+  return http.post('/api/config/models', draft, signal)
 }
 
 export function listMcpServers(): Promise<McpServerConfig[]> {

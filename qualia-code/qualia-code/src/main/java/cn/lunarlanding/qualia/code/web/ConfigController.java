@@ -8,6 +8,7 @@ import cn.lunarlanding.qualia.code.CodeAgentModelConfig;
 import cn.lunarlanding.qualia.code.CodeAgentMcpServerConfig;
 import cn.lunarlanding.qualia.code.WebApplication;
 import cn.lunarlanding.qualia.code.service.ChatService;
+import cn.lunarlanding.qualia.code.service.ModelCatalogService;
 import cn.lunarlanding.qualia.code.service.SkillMarketService;
 import cn.lunarlanding.qualia.code.service.WorkspaceDataStore;
 import cn.lunarlanding.qualia.core.skill.Skill;
@@ -43,9 +44,11 @@ public class ConfigController {
     private static final Path GLOBAL_CONFIG_FILE = CodeAgentConfig.GLOBAL_CONFIG_FILE;
 
     private final SkillMarketService skillMarketService;
+    private final ModelCatalogService modelCatalogService;
 
-    public ConfigController(SkillMarketService skillMarketService) {
+    public ConfigController(SkillMarketService skillMarketService, ModelCatalogService modelCatalogService) {
         this.skillMarketService = skillMarketService;
+        this.modelCatalogService = modelCatalogService;
     }
 
     /** 内置默认系统提示词（与 core ReActAgent 的初始值保持对齐） */
@@ -222,28 +225,34 @@ public class ConfigController {
     }
 
     /**
-     * 合并模型 apiKey：前端传来的 apiKey 为空或掩码值时，保留原始配置文件中的值
+     * 合并模型 apiKey：服务地址未变且传来的 apiKey 为空或掩码值时，保留原始配置文件中的值
      * （原始值可能是 ${ENV_VAR} 写法，不能被解析后的真实密钥或掩码覆盖）
      */
     private JSONArray mergeModelApiKeys(JSONArray incoming, JSONArray existing) {
         if (incoming == null) {
             return new JSONArray();
         }
-        Map<String, String> existingKeys = new HashMap<>();
+        Map<String, JSONObject> existingModels = new HashMap<>();
         if (existing != null) {
             for (int i = 0; i < existing.size(); i++) {
                 JSONObject old = existing.getJSONObject(i);
-                existingKeys.put(old.getString("name"), old.getString("apiKey"));
+                existingModels.put(old.getString("name"), old);
             }
         }
         for (int i = 0; i < incoming.size(); i++) {
             JSONObject model = incoming.getJSONObject(i);
             String apiKey = model.getString("apiKey");
             if (apiKey == null || apiKey.isBlank() || apiKey.contains("****")) {
-                model.put("apiKey", existingKeys.get(model.getString("name")));
+                JSONObject old = existingModels.get(model.getString("name"));
+                model.put("apiKey", old != null && modelEndpoint(old).equals(modelEndpoint(model))
+                        ? old.getString("apiKey") : null);
             }
         }
         return incoming;
+    }
+
+    private String modelEndpoint(JSONObject model) {
+        return ChatService.chatCompletionsUrl(model.getString("provider"), model.getString("type"), model.getString("baseUrl"));
     }
 
     /**
@@ -288,6 +297,24 @@ public class ConfigController {
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    record ModelCatalogRequest(String provider, String type, String baseUrl, String apiKey, String savedName) {}
+
+    @PostMapping("/models")
+    public ResponseEntity<Map<String, Object>> listProviderModels(@RequestBody ModelCatalogRequest draft) {
+        try {
+            return ResponseEntity.ok(Map.of("models", modelCatalogService.listModels(
+                    draft.provider(), draft.type(), draft.baseUrl(), draft.apiKey(), draft.savedName())));
+        } catch (IllegalArgumentException e) {
+            // 不回传异常细节，HTTP header 校验错误可能包含密钥。
+            return ResponseEntity.badRequest().body(Map.of("error", "请检查服务地址和 API Key"));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return ResponseEntity.status(502).body(Map.of("error", "读取模型列表时连接中断"));
+        } catch (IOException e) {
+            return ResponseEntity.status(502).body(Map.of("error", "服务商的模型列表暂不可用"));
         }
     }
 

@@ -18,7 +18,7 @@ import java.nio.file.Path;
 /**
  * 应用主窗口：承载内嵌浏览器，负责窗口尺寸位置记忆与关闭生命周期。
  *
- * <p>窗口状态（尺寸、位置、是否最大化）持久化到 {@code ~/.qualia/code/desktop.json}，
+ * <p>窗口状态（尺寸、位置、是否最大化、主题）持久化到 {@code ~/.qualia/code/desktop.json}，
  * 下次启动还原；跨平台一致。
  */
 final class MainWindow {
@@ -37,6 +37,7 @@ final class MainWindow {
 
     private final Display display;
     private final Shell shell;
+    private String theme;
     /** 应用图标（标题栏 / 任务栏 / Alt-Tab），窗口关闭时释放；资源缺失时为 null */
     private Image appImage;
 
@@ -51,11 +52,12 @@ final class MainWindow {
         restoreState();
         loadAppIcon();
 
-        // 系统标题栏默认深色（与应用默认深色主题一致），随后由网页主题回调实时校正（含 body 实际底色）
-        TitleBarTheme.apply(shell, true, -1);
-        BrowserPanel.create(shell, baseUrl, (isLight, bodyBg) ->
-                // BrowserFunction 回调运行在 UI 线程，可直接操作 Shell
-                TitleBarTheme.apply(shell, !isLight, bodyBg));
+        TitleBarTheme.apply(shell, !"light".equals(theme), -1);
+        BrowserPanel.create(shell, baseUrl, theme, (isLight, bodyBg) -> {
+            theme = isLight ? "light" : "dark";
+            // BrowserFunction 回调运行在 UI 线程，可直接操作 Shell
+            TitleBarTheme.apply(shell, !isLight, bodyBg);
+        });
 
         // 关闭前保存窗口状态并释放图标资源
         shell.addDisposeListener(e -> {
@@ -116,6 +118,10 @@ final class MainWindow {
      */
     private void restoreState() {
         JSONObject state = readState();
+        String savedTheme = state == null ? null : state.getString("theme");
+        if ("light".equals(savedTheme) || "dark".equals(savedTheme)) {
+            theme = savedTheme;
+        }
         if (state != null && state.containsKey("width") && state.containsKey("height")) {
             int width = state.getIntValue("width");
             int height = state.getIntValue("height");
@@ -148,6 +154,9 @@ final class MainWindow {
     private void saveState() {
         try {
             JSONObject state = new JSONObject();
+            if (theme != null) {
+                state.put("theme", theme);
+            }
             boolean maximized = shell.getMaximized();
             state.put("maximized", maximized);
             if (!maximized) {

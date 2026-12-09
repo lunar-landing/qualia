@@ -71,7 +71,7 @@ async function toggle() {
 function onBadgeClick() {
   if (badge.value === 'R') return
   ws.closeFilePreview()
-  ws.panelCollapsed = false
+  ws.openPanel()
   ws.switchTab('wsChanges')
   ws.requestFileFocus(props.file.path)
 }

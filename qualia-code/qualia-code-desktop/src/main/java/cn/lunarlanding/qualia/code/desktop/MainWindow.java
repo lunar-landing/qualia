@@ -33,6 +33,7 @@ final class MainWindow {
 
     private static final int DEFAULT_WIDTH = 1280;
     private static final int DEFAULT_HEIGHT = 800;
+    private static final int MIN_WIDTH = 720;
 
     private final Display display;
     private final Shell shell;
@@ -45,6 +46,7 @@ final class MainWindow {
         // 不显示系统标题栏的 logo 与标题文字，保留纯净的着色标题栏
         shell.setText("");
         shell.setLayout(new FillLayout());
+        shell.setMinimumSize(MIN_WIDTH, shell.getMinimumSize().y);
         migrateLegacyState();
         restoreState();
         loadAppIcon();
@@ -117,7 +119,7 @@ final class MainWindow {
         if (state != null && state.containsKey("width") && state.containsKey("height")) {
             int width = state.getIntValue("width");
             int height = state.getIntValue("height");
-            shell.setSize(Math.max(width, 640), Math.max(height, 480));
+            shell.setSize(Math.max(width, MIN_WIDTH), Math.max(height, 480));
             if (state.containsKey("x") && state.containsKey("y")) {
                 shell.setLocation(state.getIntValue("x"), state.getIntValue("y"));
             } else {

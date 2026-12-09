@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { useSessionStore } from '@/stores/session'
@@ -32,14 +32,32 @@ const TABS = [
 ] as const
 
 const panelEl = ref<HTMLElement | null>(null)
+const CHAT_MIN_WIDTH = 280
+const PANEL_MIN_WIDTH = 252
+let layoutObserver: ResizeObserver | undefined
+
+onMounted(() => {
+  const layout = panelEl.value?.parentElement
+  if (!layout) return
+  // 左栏隐藏后也维持单栏，避免窗口越缩小工作区反而恢复并排。
+  const syncLayout = () => ws.setPanelOverlay(
+    window.innerWidth <= 640 || layout.clientWidth < CHAT_MIN_WIDTH + PANEL_MIN_WIDTH,
+  )
+  syncLayout()
+  layoutObserver = new ResizeObserver(syncLayout)
+  layoutObserver.observe(layout)
+})
+
+onBeforeUnmount(() => layoutObserver?.disconnect())
 
 // ===== 宽度拖拽：null = CSS 默认 420px；同一套钳制规则供程序化调宽复用 =====
 const width = ref<number | null>(null)
 const resizing = ref(false)
 
 function clampWidth(w: number): number {
-  // 上限受视口约束：给侧边栏+聊天区保留至少 690px
-  return Math.min(Math.max(252, window.innerWidth - 690), Math.max(252, w))
+  const availableWidth = panelEl.value?.parentElement?.clientWidth ?? 0
+  const maxWidth = Math.max(PANEL_MIN_WIDTH, availableWidth - CHAT_MIN_WIDTH)
+  return Math.min(maxWidth, Math.max(PANEL_MIN_WIDTH, w))
 }
 
 function startResize(e: MouseEvent) {
@@ -65,8 +83,11 @@ function startResize(e: MouseEvent) {
 }
 
 const panelStyle = computed(() => {
-  if (width.value == null) return undefined
-  return { width: width.value + 'px', minWidth: width.value + 'px' }
+  return {
+    '--workspace-chat-min': `${CHAT_MIN_WIDTH}px`,
+    '--workspace-panel-min': `${PANEL_MIN_WIDTH}px`,
+    '--workspace-width': width.value == null ? undefined : `${width.value}px`,
+  }
 })
 
 // ===== 最大化两阶段动画（对齐旧 toggleWsMaximize）=====
@@ -74,19 +95,31 @@ const panelStyle = computed(() => {
 // 还原：先撤 maximized 滑回原宽，动画结束后退出 overlay 并撤占位符
 const overlaying = ref(false)
 const heldWidth = ref(0)
+let maximizeFrame = 0
+let restoreTimer = 0
+
+function clearPanelTransition() {
+  cancelAnimationFrame(maximizeFrame)
+  window.clearTimeout(restoreTimer)
+  overlaying.value = false
+}
+
+onBeforeUnmount(clearPanelTransition)
 
 function toggleMax() {
+  window.clearTimeout(restoreTimer)
+  cancelAnimationFrame(maximizeFrame)
   if (!ws.panelMaximized) {
-    heldWidth.value = panelEl.value?.getBoundingClientRect().width ?? 0
+    if (!overlaying.value) heldWidth.value = panelEl.value?.getBoundingClientRect().width ?? 0
     overlaying.value = true
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
+    maximizeFrame = requestAnimationFrame(() => {
+      maximizeFrame = requestAnimationFrame(() => {
         ws.panelMaximized = true
-      }),
-    )
+      })
+    })
   } else {
     ws.panelMaximized = false
-    setTimeout(() => {
+    restoreTimer = window.setTimeout(() => {
       overlaying.value = false
     }, 330)
   }
@@ -94,24 +127,25 @@ function toggleMax() {
 
 // 关闭面板时立即清理放大态（不播还原动画，避免与折叠动画打架）；同帧撤 overlay
 function closePanel() {
-  overlaying.value = false
+  clearPanelTransition()
   ws.togglePanel()
 }
 
 // 兜底：面板折叠时保证退出覆盖态
 watch(
-  () => ws.panelCollapsed,
+  () => ws.panelHidden,
   (collapsed) => {
-    if (collapsed) overlaying.value = false
+    if (collapsed) clearPanelTransition()
   },
 )
+watch(() => ws.panelOverlay, clearPanelTransition)
 
 // 预览打开联动（对齐旧 showPreviewFrame）：面板展开 + 切浏览器 Tab；seq 兼具「mode 不变的重复 open」触发
 watch(
   [() => preview.mode, () => preview.seq],
   ([mode]) => {
     if (mode === 'none') return
-    ws.panelCollapsed = false
+    ws.openPanel()
     ws.switchTab('wsPreview')
   },
 )
@@ -167,13 +201,14 @@ function startSplitResize(e: MouseEvent) {
 
 <template>
   <!-- 最大化/还原过渡期间钉住聊天区布局（等价旧 #wsPlaceholder） -->
-  <div v-if="overlaying" :style="{ width: heldWidth + 'px', flexShrink: '0' }"></div>
+  <div v-if="overlaying" :style="{ width: heldWidth + 'px', maxWidth: `calc(100% - ${CHAT_MIN_WIDTH}px)`, flexShrink: '0' }"></div>
 
   <aside
     ref="panelEl"
     class="steps-panel"
-    :class="{ collapsed: ws.panelCollapsed, maximized: ws.panelMaximized, overlay: overlaying, resizing }"
+    :class="{ collapsed: ws.panelHidden, maximized: ws.panelMaximized, overlay: overlaying || ws.panelOverlay, 'narrow-overlay': ws.panelOverlay, resizing }"
     :style="panelStyle"
+    :inert="ws.panelHidden"
   >
     <div class="ws-resizer" @mousedown="startResize"></div>
     <div class="steps-panel-header">
@@ -182,7 +217,7 @@ function startSplitResize(e: MouseEvent) {
         <span class="ws-title-name" :title="ws.current?.path">{{ t('wsPanel.title') }}</span>
       </h4>
       <div class="steps-panel-actions">
-        <button :title="ws.panelMaximized ? t('wsPanel.restore') : t('wsPanel.maximize')" @click="toggleMax">
+        <button v-if="!ws.panelOverlay" :title="ws.panelMaximized ? t('wsPanel.restore') : t('wsPanel.maximize')" @click="toggleMax">
           <i
             class="fas"
             :class="ws.panelMaximized ? 'fa-down-left-and-up-right-to-center' : 'fa-up-right-and-down-left-from-center'"

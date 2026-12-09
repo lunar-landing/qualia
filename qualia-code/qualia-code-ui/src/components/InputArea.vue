@@ -82,6 +82,9 @@ const bound = computed(() => (sid.value ? ws.current : null))
 const locked = computed(() => !!sessionStore.currentSession?.locked)
 const bindMenuOpen = ref(false)
 const bindHold = ref<HTMLElement | null>(null)
+const moreToolsOpen = ref(false)
+const moreToolsHold = ref<HTMLElement | null>(null)
+const moreToolsButton = ref<HTMLButtonElement | null>(null)
 /** 请求进行中（快速绑定/移除共用） */
 const binding = ref(false)
 
@@ -147,17 +150,31 @@ async function unbind() {
   }
 }
 
-// document 级点击关闭：chip/菜单内部点击忽略（对齐 ModelSelector 委托模式）
-function onDocClick(e: MouseEvent) {
-  const el = e.target as Element
-  if (bindMenuOpen.value) {
-    if (bindHold.value?.contains(el) || el.closest('.bind-menu')) return
-    bindMenuOpen.value = false
-  }
+function closeMoreTools() {
+  moreToolsOpen.value = false
+  bindMenuOpen.value = false
 }
 
-onMounted(() => document.addEventListener('click', onDocClick))
-onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
+function toggleMoreTools() {
+  if (moreToolsOpen.value) closeMoreTools()
+  else moreToolsOpen.value = true
+}
+
+function escapeMoreTools(event: KeyboardEvent) {
+  if (!moreToolsOpen.value) return
+  event.stopPropagation()
+  closeMoreTools()
+  moreToolsButton.value?.focus()
+}
+
+function onDocClick(e: MouseEvent) {
+  const target = e.target as Node
+  if (moreToolsOpen.value && !moreToolsHold.value?.contains(target)) closeMoreTools()
+  if (bindMenuOpen.value && !bindHold.value?.contains(target)) bindMenuOpen.value = false
+}
+
+onMounted(() => document.addEventListener('click', onDocClick, true))
+onBeforeUnmount(() => document.removeEventListener('click', onDocClick, true))
 
 /** 已选技能（菜单采纳后以 chip 列表展示，可多选；发送时组装改写指令） */
 const selectedSkills = ref<SkillInfo[]>([])
@@ -423,60 +440,79 @@ function onFileChange() {
         <div class="slash-foot">{{ t('input.slashHint') }}</div>
       </div>
       <div class="input-tools">
-        <!-- 工作区 chip：未绑定时虚线描边显示「沙箱」（当前状态），点击下拉可选绑定；已绑定实底项目名 -->
-        <div ref="bindHold" class="bind-hold">
+        <div ref="moreToolsHold" class="input-extra" @keydown.esc="escapeMoreTools">
           <button
+            ref="moreToolsButton"
             type="button"
-            class="bind-chip"
-            :class="{ bound: !!bound, open: bindMenuOpen, locked: locked, disabled: processing }"
-            :title="locked ? t('input.lockedTip') : (bound ? bound.path : t('input.bindTitle'))"
-            @click="toggleBindMenu"
+            class="input-more-btn"
+            :title="t('input.moreTools')"
+            :aria-label="t('input.moreTools')"
+            :aria-expanded="moreToolsOpen"
+            @click="toggleMoreTools"
           >
-            <i class="fas" :class="bound ? 'fa-folder-open' : 'fa-folder-plus'"></i>
-            <span class="bc-name">{{ bound ? bound.name : t('input.chipNone') }}</span>
+            <i class="fas fa-ellipsis" aria-hidden="true"></i>
           </button>
-          <div v-if="bindMenuOpen" class="bind-menu">
-            <!-- 最近打开（方案 A）：当前项置顶可见，点其他项即切换，移除弱化沉底 -->
-            <template v-if="recentQuick.length">
-              <div class="bm-label">{{ t('input.recentWorkspaces') }}</div>
-              <div
-                v-for="it in recentQuick"
-                :key="it.path"
-                class="bm-item"
-                :class="{ current: isCurrent(it.path), recent: !isCurrent(it.path) }"
-                :title="it.path"
-                @click="!isCurrent(it.path) && pickRecent(it.path)"
+          <div class="input-extra-tools" :class="{ open: moreToolsOpen }">
+            <!-- 工作区 chip：未绑定时虚线描边显示「沙箱」（当前状态），点击下拉可选绑定；已绑定实底项目名 -->
+            <div ref="bindHold" class="bind-hold">
+              <button
+                type="button"
+                class="bind-chip"
+                :class="{ bound: !!bound, open: bindMenuOpen, locked: locked, disabled: processing }"
+                :title="locked ? t('input.lockedTip') : (bound ? bound.path : t('input.bindTitle'))"
+                @click="toggleBindMenu"
               >
-                <i class="fas" :class="isCurrent(it.path) ? 'fa-check' : 'fa-folder'"></i>
-                <span class="bm-name">{{ it.name }}</span>
-                <span v-if="isCurrent(it.path)" class="cur-tag">{{ t('switcher.inUse') }}</span>
-                <span v-else class="bm-time">{{ relTime(it.lastOpened) }}</span>
+                <i class="fas" :class="bound ? 'fa-folder-open' : 'fa-folder-plus'"></i>
+                <span class="bc-name">{{ bound ? bound.name : t('input.chipNone') }}</span>
+              </button>
+              <div v-if="bindMenuOpen" class="bind-menu">
+                <!-- 最近打开（方案 A）：当前项置顶可见，点其他项即切换，移除弱化沉底 -->
+                <template v-if="recentQuick.length">
+                  <div class="bm-label">{{ t('input.recentWorkspaces') }}</div>
+                  <div
+                    v-for="it in recentQuick"
+                    :key="it.path"
+                    class="bm-item"
+                    :class="{ current: isCurrent(it.path), recent: !isCurrent(it.path) }"
+                    :title="it.path"
+                    @click="!isCurrent(it.path) && pickRecent(it.path)"
+                  >
+                    <i class="fas" :class="isCurrent(it.path) ? 'fa-check' : 'fa-folder'"></i>
+                    <span class="bm-name">{{ it.name }}</span>
+                    <span v-if="isCurrent(it.path)" class="cur-tag">{{ t('switcher.inUse') }}</span>
+                    <span v-else class="bm-time">{{ relTime(it.lastOpened) }}</span>
+                  </div>
+                </template>
+                <div class="bm-sep"></div>
+                <button type="button" class="bm-item" @click="openPicker">
+                  <i class="fas fa-folder-plus"></i><span>{{ t('input.browseMore') }}</span>
+                </button>
+                <button v-if="bound" type="button" class="bm-item muted" :disabled="binding" @click="unbind">
+                  <i class="fas fa-link-slash"></i><span>{{ t('input.unbind') }}</span>
+                </button>
               </div>
-            </template>
-            <div class="bm-sep"></div>
-            <button type="button" class="bm-item" @click="openPicker">
-              <i class="fas fa-folder-plus"></i><span>{{ t('input.browseMore') }}</span>
+            </div>
+            <button
+              type="button"
+              class="tool-btn"
+              :title="t('input.attachTitle')"
+              @click="fileEl?.click(); closeMoreTools()"
+            >
+              <i class="fas fa-paperclip"></i>
+              <span class="input-extra-label">{{ t('input.attachFiles') }}</span>
             </button>
-            <button v-if="bound" type="button" class="bm-item muted" :disabled="binding" @click="unbind">
-              <i class="fas fa-link-slash"></i><span>{{ t('input.unbind') }}</span>
-            </button>
+            <ContextMeter :info="ctx" />
           </div>
         </div>
-        <button
-          class="tool-btn"
-          :title="t('input.attachTitle')"
-          @click="fileEl?.click()"
-        >
-          <i class="fas fa-paperclip"></i>
-        </button>
-        <ContextMeter :info="ctx" />
         <ModelSelector />
         <ModeSelector />
         <!-- 生成期间切换为红色停止态（仅断开前端流） -->
         <button
+          type="button"
           class="send-btn"
           :class="{ stop: processing }"
           :title="processing ? t('input.stop') : t('input.send')"
+          :aria-label="processing ? t('input.stop') : t('input.send')"
           @click="processing ? stop() : doSend()"
         >
           <i class="fas" :class="processing ? 'fa-stop' : 'fa-arrow-up'"></i>

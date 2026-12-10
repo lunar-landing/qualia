@@ -37,11 +37,12 @@ final class BrowserPanel {
      *
      * @param parent          父容器
      * @param baseUrl         本地服务基础地址（如 http://127.0.0.1:port）
+     * @param theme           上次关闭时保存的主题（light/dark），无记录时为 null
      * @param onThemeChanged  主题变化回调：参数一 true=网页当前为浅色主题；
      *                        参数二=网页 body 实际背景色 0xRRGGBB（-1=取不到），用于标题栏精确着色
      * @return 创建的 Browser 控件
      */
-    static Browser create(Composite parent, String baseUrl, BiConsumer<Boolean, Integer> onThemeChanged) {
+    static Browser create(Composite parent, String baseUrl, String theme, BiConsumer<Boolean, Integer> onThemeChanged) {
         Browser browser = new Browser(parent, resolveStyle());
         browser.addLocationListener(new ExternalLinkHandler(baseUrl));
 
@@ -70,7 +71,8 @@ final class BrowserPanel {
             }
         });
 
-        browser.setUrl(baseUrl);
+        // 本地端口每次启动可能不同，网页需要用桌面保存的主题初始化当前端口的偏好。
+        browser.setUrl(theme == null ? baseUrl : baseUrl + "/?qualiaDesktopTheme=" + theme);
         return browser;
     }
 

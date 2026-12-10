@@ -16,7 +16,7 @@
         <!-- 本项目版本：升版只改这一处（子模块均用 ${revision}） -->
         <revision>0.2.0</revision>
         <!-- 框架层从 Maven Central 取，不再同仓共存 -->
-        <qualia-core.version>0.2.0</qualia-core.version>
+        <qualia-core.version>0.3.0</qualia-core.version>
 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <java.version>17</java.version>

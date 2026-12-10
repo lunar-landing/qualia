@@ -42,7 +42,8 @@ function jsonInit(method: string, body?: unknown): RequestInit {
 
 export const http = {
   get: <T>(url: string) => request<T>(url),
-  post: <T>(url: string, body?: unknown) => request<T>(url, jsonInit('POST', body)),
+  post: <T>(url: string, body?: unknown, signal?: AbortSignal) =>
+    request<T>(url, { ...jsonInit('POST', body), signal }),
   postForm: <T>(url: string, form: FormData) => request<T>(url, { method: 'POST', body: form }),
   put: <T>(url: string, body?: unknown) => request<T>(url, jsonInit('PUT', body)),
   patch: <T>(url: string, body?: unknown) => request<T>(url, jsonInit('PATCH', body)),

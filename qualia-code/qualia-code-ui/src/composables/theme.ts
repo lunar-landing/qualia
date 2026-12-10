@@ -23,6 +23,14 @@ function apply(light: boolean) {
 export function initTheme() {
   if (inited) return
   inited = true
+  const url = new URL(window.location.href)
+  const desktopTheme = url.searchParams.get('qualiaDesktopTheme')
+  if (desktopTheme === 'light' || desktopTheme === 'dark') {
+    localStorage.setItem('codex-theme', desktopTheme)
+    // 只在启动时采用桌面偏好，刷新时沿用当前页面最近一次选择。
+    url.searchParams.delete('qualiaDesktopTheme')
+    window.history.replaceState(window.history.state, '', url)
+  }
   isLight.value = localStorage.getItem('codex-theme') === 'light'
   apply(isLight.value)
 }

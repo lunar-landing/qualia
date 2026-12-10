@@ -27,16 +27,19 @@ const tipEl = ref<HTMLElement | null>(null)
 
 function positionTip(event: MouseEvent) {
   const gauge = event.currentTarget as HTMLElement
-  const composer = gauge.offsetParent
+  const composer = gauge.closest<HTMLElement>('.input-wrapper')
   const tip = tipEl.value
-  if (!(composer instanceof HTMLElement) || !tip) return
+  if (!composer || !tip) return
 
-  // 优先对齐图标中心，靠近输入框两侧时才水平挪动浮层。
+  // 窄窗口里触发项会移进更多工具菜单，水平边界仍用输入框计算。
+  const composerRect = composer.getBoundingClientRect()
+  const scale = composerRect.width / composer.offsetWidth
+  const gaugeLeft = (gauge.getBoundingClientRect().left - composerRect.left) / scale - composer.clientLeft
   tip.style.maxWidth = `${composer.clientWidth}px`
   const tipWidth = tip.offsetWidth
-  const centeredLeft = gauge.offsetLeft + (gauge.offsetWidth - tipWidth) / 2
+  const centeredLeft = gaugeLeft + (gauge.offsetWidth - tipWidth) / 2
   const left = Math.max(0, Math.min(centeredLeft, composer.clientWidth - tipWidth))
-  tip.style.left = `${left - gauge.offsetLeft}px`
+  tip.style.left = `${left - gaugeLeft}px`
 }
 </script>
 
@@ -50,6 +53,7 @@ function positionTip(event: MouseEvent) {
         :class="{ on: i <= lit, hot: pct >= 80 }"
       ></span>
     </div>
+    <span class="input-extra-label">{{ t('input.contextUsage') }} {{ pct }}%</span>
     <div ref="tipEl" class="cg-tip">
       <div class="cg-tip-row cg-tip-strong">{{ t('input.ctxTurns', { n: info.turnCount }) }}</div>
       <div class="cg-tip-row">{{ t('input.ctxTotal', { n: fmtTokens(info.sessionTotalTokens) }) }}</div>

@@ -83,8 +83,8 @@ watch(
 <template>
   <section class="chat-area">
     <!-- 聊天区右上角悬浮操作舱：工作区面板开关（仅面板收起时展示，收起入口由面板自身头部承担） -->
-    <div v-if="ws.panelCollapsed" class="chat-float-actions">
-      <button class="chat-float-btn" :title="t('chat.workspacePanel')" @click="ws.togglePanel()">
+    <div v-if="ws.panelHidden" class="chat-float-actions" :class="{ 'workspace-overlay-trigger': ws.panelOverlay }">
+      <button class="chat-float-btn" :title="t('chat.workspacePanel')" :aria-label="t('chat.workspacePanel')" @click="ws.openPanel()">
         <i class="fas fa-layer-group"></i>
       </button>
     </div>

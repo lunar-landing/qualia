@@ -22,6 +22,8 @@ export const useWorkspaceStore = defineStore('workspace', {
     /** 工作区面板 UI 状态（对齐旧版 steps-panel 的 collapsed/maximized/tabs） */
     panelCollapsed: false,
     panelMaximized: false,
+    panelOverlay: false,
+    panelOverlayOpen: false,
     activeTab: 'wsChanges' as 'wsChanges' | 'wsFiles' | 'wsPreview',
     /** 文件 Tab 点开的预览文件（工作区面板内左预览右树分屏；null=关闭） */
     previewFile: null as { path: string } | null,
@@ -32,6 +34,10 @@ export const useWorkspaceStore = defineStore('workspace', {
     /** 绑定选择弹窗开合（chip 菜单 / 引导条等多入口共享，App 层读取渲染） */
     pickerOpen: false,
   }),
+
+  getters: {
+    panelHidden: (state) => state.panelOverlay ? !state.panelOverlayOpen : state.panelCollapsed,
+  },
 
   actions: {
     /** 最近列表与流式互斥标志（供绑定弹窗使用；current 镜像不经此更新） */
@@ -79,10 +85,22 @@ export const useWorkspaceStore = defineStore('workspace', {
       this.fileBadges = next
     },
 
+    setPanelOverlay(overlay: boolean) {
+      if (this.panelOverlay === overlay) return
+      this.panelOverlay = overlay
+      this.panelOverlayOpen = false
+      this.panelMaximized = false
+    },
+
+    openPanel() {
+      if (this.panelOverlay) this.panelOverlayOpen = true
+      else this.panelCollapsed = false
+    },
+
     togglePanel() {
-      this.panelCollapsed = !this.panelCollapsed
-      // 关闭时立即退出放大态（对齐旧版：不播还原动画，避免与折叠动画打架）
-      if (this.panelCollapsed) this.panelMaximized = false
+      if (this.panelOverlay) this.panelOverlayOpen = !this.panelOverlayOpen
+      else this.panelCollapsed = !this.panelCollapsed
+      if (this.panelHidden) this.panelMaximized = false
     },
 
     toggleMaximize() {
@@ -97,7 +115,7 @@ export const useWorkspaceStore = defineStore('workspace', {
     /** 文件 Tab 树节点点击：记录预览文件并联动面板展开、切至文件 Tab */
     openFilePreview(path: string) {
       this.previewFile = { path }
-      this.panelCollapsed = false
+      this.openPanel()
       this.activeTab = 'wsFiles'
       delete this.tabDots['wsFiles']
     },

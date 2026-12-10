@@ -283,10 +283,8 @@ public class ChatController {
         // 在单独的线程中处理聊天逻辑
         java.util.concurrent.CompletableFuture.runAsync(() -> {
             try {
-                // 如果指定了模型，切换模型
-                if (model != null && !model.isEmpty()) {
-                    chatService().switchModel(model);
-                }
+                // 未指定时回到配置默认值，避免沿用上一条请求的显式选择
+                chatService().switchModel(model);
 
                 // 使用流式方式获取AI响应（带附件时走附件重载；readOnly 组装为会话选项透传）
                 CallOptions options = readOnly ? CallOptions.readOnly() : null;

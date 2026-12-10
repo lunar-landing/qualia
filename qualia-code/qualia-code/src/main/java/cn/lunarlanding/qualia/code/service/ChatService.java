@@ -33,6 +33,7 @@ import cn.lunarlanding.qualia.core.model.chat.impl.ZhipuCodingPlanChatModel;
 import cn.lunarlanding.qualia.core.skill.Skill;
 import cn.lunarlanding.qualia.core.skill.loader.DirectorySkillLoader;
 import cn.lunarlanding.qualia.core.tool.impl.harness.LocalWorkspace;
+import com.alibaba.fastjson.JSON;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Flux;
@@ -213,7 +214,7 @@ public class ChatService {
         }
         
         config = CodeAgentConfig.load(workspacePath);
-        String defaultModelName = config.getDefaultModel();
+        String defaultModelName = defaultModelName();
         
         // 获取或创建默认模型的ChatModel
         ChatModel chatModel = getOrCreateChatModel(defaultModelName);
@@ -254,23 +255,32 @@ public class ChatService {
         if (agent == null) {
             initialize();
         }
-        
-        // 如果已经是当前模型，直接返回
-        if (modelName != null && modelName.equals(currentModelName)) {
+
+        if (modelName == null || modelName.isBlank()) {
+            modelName = defaultModelName();
+        }
+        if (Objects.equals(modelName, currentModelName)) {
             return;
         }
         
         // 获取或创建ChatModel
         ChatModel chatModel = getOrCreateChatModel(modelName);
         if (chatModel == null) {
-            logger.warn("模型 {} 不存在，保持当前模型 {}", modelName, currentModelName);
-            return;
+            throw new IllegalArgumentException("未找到模型配置：" + modelName);
         }
         
         // 替换Agent中的ChatModel
         agent.setModel(chatModel);
         currentModelName = modelName;
         logger.info("已切换到模型: {}", modelName);
+    }
+
+    private String defaultModelName() {
+        CodeAgentModelConfig model = config.getCurrentModel();
+        if (model == null) {
+            throw new IllegalStateException("未配置模型");
+        }
+        return model.getName();
     }
     
     /**
@@ -296,18 +306,12 @@ public class ChatService {
         }
         
         // 根据provider和type判断使用哪个ChatModel实现
-        String apiKey = modelConfig.getApiKey();
-        String provider = modelConfig.getProvider();
-        String type = modelConfig.getType();
-        ChatCompletions chatModel = createChatModelByConfig(provider, type, apiKey);
+        ChatCompletions chatModel = createChatModelByConfig(modelConfig);
         
         if (modelConfig.getModel() != null && !modelConfig.getModel().isBlank()) {
             chatModel.modelName(modelConfig.getModel());
         }
-        String baseUrl = modelConfig.getBaseUrl();
-        if (baseUrl != null && !baseUrl.isBlank()) {
-            chatModel.baseUrl(toChatCompletionsUrl(baseUrl));
-        }
+        chatModel.baseUrl(chatCompletionsUrl(modelConfig.getProvider(), modelConfig.getType(), modelConfig.getBaseUrl()));
         
         // 缓存ChatModel
         modelCache.put(modelName, chatModel);
@@ -317,33 +321,33 @@ public class ChatService {
     /**
      * 根据模型名称创建对应的ChatModel实例
      */
-    private ChatCompletions createChatModelByConfig(String provider, String type, String apiKey) {
-        // 根据provider和type判断使用哪个实现
-        if (provider != null) {
-            String lowerProvider = provider.toLowerCase();
-            // 小米模型：根据type区分按量计费 vs 令牌计划
-            if (lowerProvider.contains("mimo") || lowerProvider.contains("xiaomi")) {
-                if ("token-plan".equals(type)) {
-                    return new MimoTokenPlanChatModel(apiKey);
-                }
-                return new MimoChatModel(apiKey);
-            }
-            // 智谱模型：根据type区分按量付费 vs 令牌计划（Coding Plan）
-            if (lowerProvider.contains("zhipu") || lowerProvider.contains("bigmodel") || lowerProvider.contains("glm")) {
-                if ("token-plan".equals(type)) {
-                    return new ZhipuCodingPlanChatModel(apiKey);
-                }
-                return new ZhipuChatModel(apiKey);
-            }
-            if (lowerProvider.contains("qwen") || lowerProvider.contains("dashscope") || lowerProvider.contains("tongyi")) {
-                return new DashscopeChatModel(apiKey);
-            }
-            if (lowerProvider.contains("deepseek")) {
-                return new DeepSeekChatModel(apiKey);
-            }
+    private ChatCompletions createChatModelByConfig(CodeAgentModelConfig model) {
+        String apiKey = model.getApiKey();
+        boolean tokenPlan = "token-plan".equals(model.getType());
+        return switch (providerId(model.getProvider())) {
+            case "xiaomi" -> tokenPlan ? new MimoTokenPlanChatModel(apiKey) : new MimoChatModel(apiKey);
+            case "zhipu" -> tokenPlan ? new ZhipuCodingPlanChatModel(apiKey) : new ZhipuChatModel(apiKey);
+            case "dashscope" -> new DashscopeChatModel(apiKey);
+            case "deepseek" -> new DeepSeekChatModel(apiKey);
+            default -> new OpenAIChatModel(apiKey);
+        };
+    }
+
+    private static String providerId(String provider) {
+        String name = provider == null ? "" : provider.toLowerCase(Locale.ROOT);
+        if (name.contains("mimo") || name.contains("xiaomi")) {
+            return "xiaomi";
         }
-        // 默认使用通用OpenAI兼容实现
-        return new OpenAIChatModel(apiKey);
+        if (name.contains("zhipu") || name.contains("bigmodel") || name.contains("glm")) {
+            return "zhipu";
+        }
+        if (name.contains("qwen") || name.contains("dashscope") || name.contains("tongyi")) {
+            return "dashscope";
+        }
+        if (name.contains("deepseek")) {
+            return "deepseek";
+        }
+        return "openai";
     }
 
     /**
@@ -380,14 +384,17 @@ public class ChatService {
     }
 
     /**
-     * 重组系统提示词 = 基准 + 资料库指引 + 长期记忆块（全局 ∪ 当前工作区启用记忆）。
+     * 重组系统提示词，附上本次发送给服务商的模型标识、资料库指引和长期记忆。
      * 无状态派生：每次对话入口现读现拼、不挂任何落盘回调，记忆变更生效 = 下一轮对话。
      */
     public void recomposeSystemPrompt() {
         if (agent == null || promptBase == null) {
             return;
         }
-        agent.setSystemPrompt(promptBase + MATERIAL_GUIDE
+        String modelId = JSON.toJSONString(agent.getModel().modelName());
+        agent.setSystemPrompt(promptBase + "\n\n## 当前请求使用的模型\n"
+                + "应用发送给服务商的模型标识为 " + modelId + "。用户询问模型时，请说明这是请求使用的模型标识。"
+                + MATERIAL_GUIDE
                 + MemoryService.getInstance().renderBlock(workspacePath));
     }
 
@@ -490,10 +497,17 @@ public class ChatService {
     }
 
     /**
-     * 配置中的 baseUrl 为服务基础地址，补全为 OpenAI 兼容的 chat/completions 端点
+     * 聊天与模型列表共用厂商、服务类型以及自定义地址的解析规则。
      */
-    private static String toChatCompletionsUrl(String baseUrl) {
-        String url = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
+    public static String chatCompletionsUrl(String provider, String type, String baseUrl) {
+        boolean tokenPlan = "token-plan".equals(type);
+        String url = baseUrl == null || baseUrl.isBlank() ? switch (providerId(provider)) {
+            case "xiaomi" -> tokenPlan ? "https://token-plan-cn.xiaomimimo.com/v1" : "https://api.xiaomimimo.com/v1";
+            case "zhipu" -> tokenPlan ? "https://open.bigmodel.cn/api/coding/paas/v4" : "https://open.bigmodel.cn/api/paas/v4";
+            case "dashscope" -> "https://dashscope.aliyuncs.com/compatible-mode/v1";
+            case "deepseek" -> "https://api.deepseek.com/v1";
+            default -> "https://api.openai.com/v1";
+        } : baseUrl.strip().replaceFirst("/+$", "");
         return url.endsWith("/chat/completions") ? url : url + "/chat/completions";
     }
 

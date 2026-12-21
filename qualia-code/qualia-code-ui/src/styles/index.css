@@ -2252,10 +2252,10 @@ body.light-theme .input-wrapper:focus-within {
 .cg-tip {
     display: none;
     position: absolute;
-    right: 0;
     bottom: calc(100% + 10px);
-    z-index: 30;
-    min-width: 172px;
+    z-index: var(--z-float);
+    width: 172px;
+    pointer-events: none;
     padding: 9px 12px;
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
@@ -2266,7 +2266,7 @@ body.light-theme .input-wrapper:focus-within {
     font-size: 11px;
     line-height: 1.7;
     color: var(--text-secondary);
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 
 .ctx-gauge:hover .cg-tip {
